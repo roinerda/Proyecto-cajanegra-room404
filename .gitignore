@@ -1,0 +1,15 @@
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Credenciales reales — NUNCA subir al repo
+*.env
+secrets*
+credenciales*
+*.key
+*.pem
+
+# Temporales
+*.tmp
+*.log.local
+~$*
