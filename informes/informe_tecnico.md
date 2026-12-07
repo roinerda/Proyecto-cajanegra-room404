@@ -11,19 +11,96 @@
 ---
 
 ## 1. Portada
-_(Logo UTN, título, integrantes, curso, fecha, confidencialidad.)_
 
-## 2. Resumen ejecutivo técnico _(1–2 pág.)_
-- Hallazgos por severidad (tabla rápida).
-- Los más críticos.
-- Conclusión sobre la postura de seguridad.
+<div align="center">
 
-## 3. Alcance y reglas de engagement _(2–3 pág. · lidera Compañero)_
-- Objetivos de la auditoría.
-- URL y funcionalidades en alcance.
-- Cuentas usadas.
-- Técnicas permitidas y prohibidas.
-- Ventana de pruebas, limitaciones y suposiciones.
+**Universidad Técnica Nacional**
+Ingeniería del Software · ITI-922, Seguridad de TI II
+
+---
+
+# Informe Técnico de Auditoría de Seguridad
+## Pentesting de Caja Negra — Aplicación "Room 404"
+
+**Aplicación auditada:** `https://room404.iti922.tusandbox.com` (reservas de hotel)
+
+**Pareja auditora:** Roiner Durán · _(Compañero)_
+**Profesor:** Misael Matamoros Soto
+**Fecha:** diciembre 2026
+
+**Clasificación: CONFIDENCIAL** — Contiene detalles de vulnerabilidades explotables.
+
+</div>
+
+## 2. Resumen ejecutivo técnico
+
+Se realizó una auditoría de seguridad de caja negra sobre la aplicación de reservas de hotel
+**Room 404**, siguiendo PTES y la OWASP WSTG v4.2, clasificando los hallazgos con el OWASP Top
+10:2025. En una ventana corta de pruebas se identificaron, explotaron y documentaron **7
+vulnerabilidades confirmadas** distribuidas en **6 categorías** del OWASP Top 10.
+
+### Hallazgos por severidad
+
+| Severidad | Cantidad | IDs |
+|---|---|---|
+| 🔴 Crítico | 2 | V-01, V-06 |
+| 🟠 Alto | 3 | V-02, V-04, V-07 |
+| 🟡 Medio | 2 | V-03, V-05 |
+| 🟢 Bajo | 0 | — |
+
+### Hallazgos más críticos
+
+- **V-01 — Inyección SQL en el login (CVSS 9.8):** permite iniciar sesión como **Administrador**
+  sin credenciales válidas, de forma remota y no autenticada.
+- **V-06 — Subida de archivos sin restricción → RCE (CVSS 9.8):** cualquier usuario registrado
+  puede subir un webshell `.php` como "comprobante de pago" y ejecutar comandos en el servidor,
+  obteniendo control del contenedor de la aplicación.
+
+Ambos hallazgos se encadenan con **V-07 (contraseñas en MD5)** y **V-02 (IDOR en reservas)** para
+lograr el compromiso total de la aplicación y la exposición de los datos de todos los huéspedes.
+
+### Conclusión sobre la postura de seguridad
+
+La postura de seguridad de Room 404 es **crítica**. Existen múltiples vías independientes para que un
+atacante externo tome control del sistema y acceda a la totalidad de los datos con esfuerzo bajo y
+sin conocimiento previo. La aplicación **no es apta para operar con datos reales** sin corregir, de
+forma prioritaria, al menos los dos hallazgos críticos.
+
+## 3. Alcance y reglas de engagement
+
+### 3.1 Objetivos de la auditoría
+Evaluar, desde la perspectiva de un atacante externo (caja negra), la seguridad de la aplicación de
+reservas de hotel Room 404: identificar, explotar y documentar vulnerabilidades, demostrar su
+impacto con PoC reproducibles y entregar recomendaciones de remediación priorizadas.
+
+### 3.2 Alcance — en alcance
+- **Única aplicación:** `https://room404.iti922.tusandbox.com`, a través de su URL pública.
+- **Funcionalidades evaluadas:** registro, inicio de sesión, búsqueda de hoteles, detalle de hotel y
+  reseñas, flujo de reserva (incluida la subida de comprobante), "Mis reservas", detalle y
+  cancelación de reservas, y panel de administración.
+
+### 3.3 Fuera de alcance
+- Las otras 7 aplicaciones de la caja negra.
+- La infraestructura de la caja: proxy inverso, Docker, sistema operativo y máquina virtual.
+- Cualquier sistema externo a la caja negra.
+
+### 3.4 Cuentas usadas
+- Cuenta creada por la pareja mediante el registro público (`testuno@example.com`), de bajo privilegio.
+- Acceso de administrador **obtenido durante las pruebas** mediante la explotación de V-01 (no provisto).
+- No se usaron credenciales reales ni datos personales reales.
+
+### 3.5 Técnicas permitidas y prohibidas
+- **Permitidas:** pruebas web manuales y automatizadas contra la aplicación asignada, explotación de
+  vulnerabilidades y post-explotación **dentro del contenedor** de Room 404.
+- **Prohibidas (respetadas):** ataques de denegación de servicio, salir del contenedor hacia el
+  anfitrión, atacar el proxy/SO/otras apps, y consultar material del Proyecto 1 o a sus autores.
+
+### 3.6 Ventana de pruebas, limitaciones y suposiciones
+- **Ventana:** sesión de pruebas de diciembre de 2026 (ver fechas en la bitácora).
+- **Limitaciones:** entorno de laboratorio reiniciable (`vagrant destroy -f && vagrant up`); los
+  datos sembrados pueden variar tras un reinicio.
+- **Suposiciones:** la aplicación es intencionalmente vulnerable con fines educativos; los datos de
+  huéspedes son ficticios.
 
 ## 4. Metodología _(2–3 pág. · Roiner)_
 
@@ -88,9 +165,25 @@ falsos positivos.
 - **Restablecimiento de estado:** `vagrant destroy -f && vagrant up` cuando una prueba alteró los datos.
 
 ## 5. Reconocimiento _(3–5 pág. · Roiner)_
-- Mapa de la aplicación.
-- Fingerprinting tecnológico.
-- Tabla de puntos de entrada:
+
+### 5.1 Mapa de la aplicación
+Mediante navegación con proxy y extracción de enlaces/formularios se identificó la estructura de la
+aplicación. Páginas públicas: `index.php` (home con buscador), `acerca.php`, `hotel.php?id=N`
+(detalle de hotel con reseñas), `login.php`, `registro.php`. Páginas autenticadas:
+`mis_reservas.php`, `ver_reserva.php?id=N`, `reservar.php?habitacion=N`, `cancelar_reserva.php?id=N`.
+Zona de administración: `admin/index.php`, `admin/hoteles.php`, `admin/habitaciones.php`,
+`admin/reservas.php`. Evidencia: `recon_map_01.png`.
+
+### 5.2 Fingerprinting tecnológico
+A partir de las cabeceras HTTP (`recon_headers_01.png`):
+- **Servidor web:** nginx (sin versión expuesta).
+- **Lenguaje:** PHP **8.4.27** (expuesto en `X-Powered-By` → ver V-03).
+- **Gestión de sesión:** cookie `PHPSESSID` (no JWT).
+- **TLS:** certificado válido de Let's Encrypt.
+- Mediante RCE (V-06) se confirmó: contenedor Debian (kernel 6.1), web root `/var/www/html`, base de
+  datos MariaDB (host `db`).
+
+### 5.3 Tabla de puntos de entrada
 
 | ID | Tipo | Ubicación (URL) | Método | Parámetros | Auth requerida |
 |---|---|---|---|---|---|
@@ -103,14 +196,76 @@ falsos positivos.
 
 > Tecnología: nginx + PHP 8.4.27, sesiones vía cookie `PHPSESSID`.
 
-- Mecanismos de autenticación y sesión.
-- Archivos expuestos.
+### 5.4 Mecanismos de autenticación y sesión
+- **Registro público** (`registro.php`): campos `nombre`, `email`, `password`. Sin política de
+  contraseñas — acepta valores triviales como `123` (ver V-04).
+- **Login** (`login.php`, POST con `email`/`password`): vulnerable a inyección SQL con bypass de
+  autenticación (ver V-01). No aplica bloqueo tras intentos fallidos (ver V-04).
+- **Sesión:** cookie `PHPSESSID` con vida de 30 días (`Max-Age=2592000`), **sin** atributos
+  `HttpOnly` ni `Secure` (ver V-03). Existen dos roles: `cliente` y `admin`.
+
+### 5.5 Archivos y recursos expuestos
+- `X-Powered-By` revela la versión de PHP; faltan cabeceras de seguridad (ver V-03).
+- Mensajes de error PHP verbosos que revelan rutas absolutas (`/var/www/html/...`), por
+  `display_errors = On` (ver V-03 y V-06).
+- Directorio `/uploads/` accesible (HTTP 403 al listado, pero sirve y **ejecuta** los archivos
+  subidos → base de V-06).
+- Panel `admin/` protegido correctamente contra acceso no autenticado (prueba negativa documentada).
 
 ## 6. Modelado de amenazas _(2–3 pág. · Compañero, con aporte técnico de Roiner)_
-- Tabla de activos críticos.
-- Vectores de ataque.
-- Amenazas priorizadas.
-- Diagrama de superficie de ataque.
+### 6.1 Activos críticos
+
+| Activo | Descripción | Propiedad CIA prioritaria |
+|---|---|---|
+| Datos personales de huéspedes | Nombre, correo, reservas, fechas | Confidencialidad |
+| Credenciales de usuarios | Contraseñas y cuentas (incl. admin) | Confidencialidad / Integridad |
+| Servidor de la aplicación | Contenedor que ejecuta Room 404 | Integridad / Disponibilidad |
+| Integridad de las reservas | Estado de pago y disponibilidad | Integridad |
+| Panel de administración | Gestión de hoteles, habitaciones y reservas | Integridad / Confidencialidad |
+
+### 6.2 Vectores de ataque
+- Entradas de usuario sin sanitizar (login, campos de formulario) → inyección.
+- Identificadores manipulables en la URL (`ver_reserva.php?id=`) → control de acceso.
+- Carga de archivos (comprobante de pago) → ejecución de código.
+- Autenticación sin protección contra fuerza bruta → compromiso de cuentas.
+- Configuración y almacenamiento de secretos deficientes → exposición de información.
+
+### 6.3 Amenazas priorizadas (OWASP Top 10:2025)
+
+| Amenaza | Vector | Categoría | Prioridad |
+|---|---|---|---|
+| Toma de control del servidor | Upload → RCE | A04 | Crítica |
+| Acceso admin sin credenciales | SQLi en login | A03 | Crítica |
+| Robo masivo de datos de huéspedes | IDOR + volcado de BD | A01 / A02 | Alta |
+| Compromiso de cuentas | Fuerza bruta + MD5 | A07 / A02 | Alta |
+| Fraude en reservas | Lógica de negocio | A04 | Media |
+
+### 6.4 Diagrama de superficie de ataque
+
+```
+                 Internet / Atacante externo
+                          |  HTTPS (443)
+                          v
+        +------------------------------------------+
+        |        Room 404 (nginx + PHP 8.4)        |
+        |                                          |
+        |  PUBLICO (sin login)                     |
+        |   - registro.php   <- pass debil (A07)   |
+        |   - login.php      <- SQLi bypass (A03)  |
+        |   - index.php?q=   (buscador, seguro)    |
+        |   - hotel.php?id=  (resenas)             |
+        |                                          |
+        |  AUTENTICADO (cliente)                   |
+        |   - ver_reserva.php?id= <- IDOR (A01)    |
+        |   - reservar.php (comprobante) <- RCE    |
+        |   - /uploads/*.php  <- ejecuta codigo    |
+        |                                          |
+        |  ADMIN                                   |
+        |   - admin/* (protegido)                  |
+        |                                          |
+        |  DATOS: MariaDB (passwords MD5 - A02)    |
+        +------------------------------------------+
+```
 
 ## 7. Análisis detallado de vulnerabilidades _(8–12 pág.)_
 
@@ -397,14 +552,71 @@ falsos positivos.
 - Gráfico por categoría: A04 (2), A03 (1), A01 (1), A02 (1), A05 (1), A07 (1).
 
 ## 10. Conclusiones y recomendaciones _(3–4 pág. · Compañero)_
-- Patrones observados.
-- Plan de remediación priorizado (prioridad · esfuerzo · impacto · plazo).
-- Mejoras de arquitectura.
 
-## 11. Anexos _(Compañero)_
-- Glosario.
-- Logs relevantes.
-- Scripts de PoC.
-- Cálculos CVSS.
-- Bitácora completa.
-- Contribuciones de cada integrante.
+### 10.1 Patrones observados
+- **Falta de validación de entradas:** la misma causa raíz (concatenación de entradas sin sanitizar)
+  habilita la inyección SQL del login. Donde se usaron consultas parametrizadas (buscador, parámetros
+  `id` casteados a entero) no hubo inyección — confirma que la práctica segura existe pero no se aplica
+  de forma consistente.
+- **Controles de autorización incompletos:** el panel admin está protegido, pero el detalle de
+  reservas no verifica propiedad (IDOR). La autorización se aplica "a veces".
+- **Confianza en el cliente:** el flujo de pago confía en la acción del usuario ("Confirmar sin
+  pagar") sin validación en el servidor.
+- **Endurecimiento ausente:** errores verbosos, versiones expuestas, cabeceras faltantes, cookies sin
+  flags, contraseñas en MD5 y sin control de fuerza bruta.
+
+### 10.2 Plan de remediación priorizado
+
+| Prioridad | Hallazgo | Remediación | Esfuerzo | Impacto | Plazo |
+|---|---|---|---|---|---|
+| 1 | V-06 Upload→RCE | Validar tipo/extensión, renombrar, desactivar PHP en `/uploads/` | Bajo | Muy alto | Inmediato |
+| 2 | V-01 SQLi login | Consultas preparadas (PDO/MySQLi) | Bajo | Muy alto | Inmediato |
+| 3 | V-02 IDOR | Verificar propietario antes de mostrar la reserva | Bajo | Alto | 1–2 semanas |
+| 4 | V-07 MD5 | `password_hash()` (bcrypt/argon2) + rehash en login | Medio | Alto | 2–4 semanas |
+| 5 | V-04 Auth | Rate limiting, bloqueo, política de contraseñas | Medio | Alto | 2–4 semanas |
+| 6 | V-05 Lógica pago | Verificar pago con pasarela real | Medio | Medio | 2–4 semanas |
+| 7 | V-03 Misconfig | Cabeceras de seguridad, ocultar versión, `display_errors=Off`, flags de cookie | Bajo | Medio | 4–6 semanas |
+
+### 10.3 Mejoras de arquitectura
+- Adoptar una **capa de acceso a datos** con consultas preparadas de forma obligatoria.
+- Centralizar la **autorización** (middleware de verificación de propiedad y rol).
+- Almacenar los archivos subidos **fuera del document root** y servirlos con un manejador que nunca
+  los interprete.
+- Incorporar una **línea base de endurecimiento** (OWASP ASVS) y revisiones de seguridad en el ciclo
+  de desarrollo (SAST/DAST antes de desplegar).
+
+## 11. Anexos
+
+### 11.1 Glosario
+- **IDOR:** referencia directa a objeto insegura; acceder a datos de otro usuario manipulando un id.
+- **RCE:** ejecución remota de código; correr comandos en el servidor objetivo.
+- **SQLi:** inyección SQL; alterar consultas a la base de datos mediante entradas no sanitizadas.
+- **CVSS:** sistema estándar de puntuación de severidad de vulnerabilidades.
+- **CWE:** catálogo estándar de tipos de debilidad de software.
+- **PoC:** prueba de concepto; demostración reproducible de una vulnerabilidad.
+
+### 11.2 Scripts de PoC
+- `evidencias/poc_scripts/idor_reservas_room404.py` — enumeración de reservas (IDOR, V-02).
+- Webshell de PoC (V-06): `<?php echo "RCE_POC_ROOM404_OK"; ?>` y shell de comandos
+  `<?php system($_GET['c']); ?>` (eliminados del servidor tras las pruebas).
+
+### 11.3 Cálculos CVSS (vectores)
+- V-01: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` → 9.8
+- V-06: `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H` → 9.8
+- V-02: `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → 6.5
+- V-04: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` → 7.5
+- V-07: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` → 7.5
+- V-05: `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N` → 6.5
+- V-03: `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N` → 5.3
+
+### 11.4 Evidencias
+- **Capturas:** `evidencias/screenshots/` (nombradas por hallazgo).
+- **Bitácora completa:** `bitacora/lab_notebook.md`.
+- **Salidas de herramientas / proyecto de Burp:** `evidencias/tool_outputs/`, `evidencias/burp_zap/`.
+
+### 11.5 Contribuciones de cada integrante
+- **Roiner Durán:** reconocimiento, análisis y explotación (fases 2, 4, 5); informe técnico
+  (metodología, reconocimiento, fichas de vulnerabilidades, post-explotación, matriz).
+- **_(Compañero)_:** pre-engagement, modelado de amenazas, análisis de impacto y post-explotación
+  (narrativa), informe ejecutivo, conclusiones y anexos.
+- Ambos: pruebas conjuntas, bitácora y defensa.
