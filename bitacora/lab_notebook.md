@@ -49,10 +49,15 @@
 | `[2026-12-06 21:42]` | Descubrimiento de endpoints de reserva | GET `reservar.php`, `ver_reserva.php` | Ambos **200**. `ver_reserva.php` usa parámetro `id`. | recon_reserva_01 |
 | `[2026-12-06 21:45]` | **IDOR en ver_reserva.php** | GET `ver_reserva.php?id=1..5` con cookie de usuario SIN reservas | id=1 y id=2 devuelven reservas de **otros** huéspedes. **VULNERABLE.** | idor_ver_reserva_01 |
 | `[2026-12-06 21:47]` | Impacto IDOR (PII filtrada) | GET `ver_reserva.php?id=1` (texto plano) | Fuga: Cliente **Ana Cliente**, email **ana@mail.cr**, Hotel Arenal View, 2026-12-01/03, estado pagada. | idor_ver_reserva_02 |
+| `[2026-12-06 21:50]` | Cabeceras de seguridad (A05) | chequeo de 4 cabeceras | Todas **AUSENTES** (HSTS, CSP, X-Frame-Options, X-Content-Type-Options). | misconfig_headers_01 |
+| `[2026-12-06 21:52]` | Fuerza bruta sin bloqueo (A07) | 10x POST `login.php` con pass incorrecta a `ana@mail.cr` | 10x HTTP 200, **sin bloqueo/captcha** → sin protección fuerza bruta. | auth_bruteforce_01 |
+| `[2026-12-06 21:53]` | Política de contraseñas (A07) | POST `registro.php` password=`123` | HTTP 302, **cuenta creada** → acepta contraseñas débiles. | auth_weakpass_01 |
 
 **🔴 V-02 — IDOR en `ver_reserva.php` (A01 Broken Access Control · CWE-639 · CVSS 6.5)**
 - Usuario de bajo privilegio lee reservas ajenas por enumeración del parámetro `id`.
 - Fuga de PII de huéspedes (nombre, correo, hotel, fechas).
+
+**🔴 V-04 — Fallos de autenticación (A07): sin bloqueo de fuerza bruta + contraseñas débiles.**
 
 **🟡 Candidato V-XX — Stored XSS en reseñas de hotel (`hotel.php?id=N`, campo `texto`)** — pendiente de confirmar.
 

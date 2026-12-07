@@ -223,7 +223,41 @@ falsos positivos.
     `Secure` y reducir su vida útil (`session.cookie_httponly=1`, `session.cookie_secure=1`).
   - *Permanente:* añadir cabeceras de seguridad en el servidor web (HSTS, CSP, X-Frame-Options,
     X-Content-Type-Options) y revisar la configuración con una línea base (CIS/OWASP ASVS).
-### Hallazgo V-04: ...
+### Hallazgo V-04: Fallos de autenticación — ausencia de protección contra fuerza bruta y política de contraseñas débil — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A07 – Identification and Authentication Failures**
+  - WSTG: **WSTG-ATHN-03 (lockout) / WSTG-ATHN-07 (política de contraseñas)**
+  - CWE: **CWE-307 (Improper Restriction of Excessive Authentication Attempts)** / **CWE-521 (Weak Password Requirements)**
+  - CVSS v3.1: **7.5 (Alto)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`
+- **b. Ubicación:** `POST /login.php` (sin bloqueo) y `POST /registro.php` (sin política de contraseñas).
+- **c. Descripción técnica e impacto:**
+  1. El login **no implementa bloqueo de cuenta, CAPTCHA ni limitación de intentos**: 10 intentos
+     fallidos consecutivos contra una cuenta válida (`ana@mail.cr`) devolvieron todos `HTTP 200` sin
+     ninguna penalización. Permite ataques de fuerza bruta / credential stuffing automatizados (Hydra).
+  2. El registro **acepta contraseñas triviales** como `123`, sin requisitos de longitud/complejidad.
+- **d. PoC paso a paso:**
+  1. Fuerza bruta sin bloqueo:
+     ```bash
+     for i in $(seq 1 10); do curl -s -o /dev/null -w "%{http_code}\n" -X POST \
+       https://room404.iti922.tusandbox.com/login.php \
+       --data-urlencode "email=ana@mail.cr" --data-urlencode "password=incorrecta$i"; done
+     # => 10x HTTP 200, sin bloqueo
+     ```
+  2. Contraseña débil aceptada:
+     ```bash
+     curl -s -o /dev/null -w "%{http_code}\n" -X POST \
+       https://room404.iti922.tusandbox.com/registro.php \
+       --data-urlencode "nombre=Debil" --data-urlencode "email=debil@example.com" \
+       --data-urlencode "password=123"   # => HTTP 302 (cuenta creada)
+     ```
+  Evidencia: `auth_bruteforce_01.png`, `auth_weakpass_01.png`.
+- **e. Datos/condiciones:** Explotable sin autenticación previa. Habilita el compromiso masivo de cuentas.
+- **f. Remediación:**
+  - *Inmediata:* limitar intentos por IP/cuenta con bloqueo temporal o backoff; exigir contraseñas
+    de al menos 8–12 caracteres con complejidad.
+  - *Permanente:* implementar rate limiting, CAPTCHA tras N fallos, MFA, detección de credential
+    stuffing y verificación contra listas de contraseñas comprometidas.
 ### Hallazgo V-05: ...
 
 ## 8. Post-explotación _(3–5 pág. · lidera Compañero)_
