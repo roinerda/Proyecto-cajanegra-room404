@@ -13,3 +13,7 @@ credenciales*
 *.tmp
 *.log.local
 ~$*
+
+# Cache de Python
+__pycache__/
+*.pyc
