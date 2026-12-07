@@ -154,7 +154,39 @@ falsos positivos.
     entradas, almacenar contraseñas con `password_hash()` y verificarlas en el código (no en SQL),
     y aplicar el principio de mínimo privilegio a la cuenta de base de datos.
 
-### Hallazgo V-02: ...
+### Hallazgo V-02: Referencia directa a objetos insegura (IDOR) en `ver_reserva.php` — exposición de reservas de otros huéspedes — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A01 – Broken Access Control**
+  - WSTG: **WSTG-ATHZ-04 (IDOR)**
+  - CWE: **CWE-639 (Authorization Bypass Through User-Controlled Key)**
+  - CVSS v3.1: **6.5 (Medio)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N`
+    _(subir a 7.5 si además se pueden modificar/cancelar reservas ajenas)_
+- **b. Ubicación:** Detalle de reserva · `GET /ver_reserva.php?id=N` · parámetro **`id`**.
+- **c. Descripción técnica e impacto:** El endpoint devuelve el detalle de una reserva según el
+  `id` de la URL **sin verificar que la reserva pertenezca al usuario autenticado**. Un usuario de
+  bajo privilegio puede enumerar `id=1,2,3…` y leer datos personales de otros huéspedes
+  (nombre, correo, hotel, habitación y fechas). Impacto: fuga de datos personales (PII) de clientes.
+- **d. PoC paso a paso:**
+  1. Crear una cuenta normal en `/registro.php` e iniciar sesión (usuario sin reservas propias).
+  2. Solicitar reservas ajenas por enumeración:
+     ```http
+     GET /ver_reserva.php?id=1 HTTP/2
+     Host: room404.iti922.tusandbox.com
+     Cookie: PHPSESSID=<sesión del usuario normal>
+     ```
+  3. Respuesta `HTTP/2 200` con el detalle de la **Reserva #1** (Hotel Arenal View) y la
+     **Reserva #2** (Hotel Pura Vida), incluyendo cliente, correo y fechas — ninguna del usuario.
+     Evidencia: `idor_ver_reserva_01.png`, `idor_ver_reserva_02.png`.
+- **e. Datos obtenidos:** Datos personales de huéspedes (nombre, correo electrónico), hotel,
+  habitación y fechas de estadía de reservas que no pertenecen al atacante. Reproducible por
+  simple enumeración del parámetro `id`.
+- **f. Remediación:**
+  - *Inmediata (workaround):* validar en `ver_reserva.php` que `reserva.usuario_id` coincida con
+    el id del usuario en sesión antes de mostrar el detalle; devolver 403 en caso contrario.
+  - *Permanente:* aplicar control de acceso a nivel de objeto (ownership check) en todos los
+    endpoints que reciben identificadores, usar identificadores no predecibles (UUID) y centralizar
+    la verificación de autorización.
 ### Hallazgo V-03: ...
 ### Hallazgo V-04: ...
 ### Hallazgo V-05: ...

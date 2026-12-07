@@ -45,7 +45,15 @@
 
 | Fecha/Hora | Prueba | Comando / Payload | Resultado | Evidencia |
 |---|---|---|---|---|
-| | | | | |
+| `[2026-12-06 21:40]` | Registro de usuario normal | POST `registro.php` (nombre/email/password) | HTTP 302, cuenta `Test Uno` creada (sin privilegios admin). | user_reg_01 |
+| `[2026-12-06 21:42]` | Descubrimiento de endpoints de reserva | GET `reservar.php`, `ver_reserva.php` | Ambos **200**. `ver_reserva.php` usa parámetro `id`. | recon_reserva_01 |
+| `[2026-12-06 21:45]` | **IDOR en ver_reserva.php** | GET `ver_reserva.php?id=1..5` con cookie de usuario SIN reservas | id=1 y id=2 devuelven reservas de **otros** huéspedes (cliente, email, hotel, fechas). **VULNERABLE.** | idor_ver_reserva_01 |
+
+**🔴 V-02 — IDOR en `ver_reserva.php` (A01 Broken Access Control · CWE-639 · CVSS 6.5)**
+- Usuario de bajo privilegio lee reservas ajenas por enumeración del parámetro `id`.
+- Fuga de PII de huéspedes (nombre, correo, hotel, fechas).
+
+**🟡 Candidato V-XX — Stored XSS en reseñas de hotel (`hotel.php?id=N`, campo `texto`)** — pendiente de confirmar.
 
 ## Fase 5 — Explotación
 
