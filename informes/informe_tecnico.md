@@ -179,15 +179,50 @@ falsos positivos.
      **Reserva #2** (Hotel Pura Vida), incluyendo cliente, correo y fechas — ninguna del usuario.
      Evidencia: `idor_ver_reserva_01.png`, `idor_ver_reserva_02.png`.
 - **e. Datos obtenidos:** Datos personales de huéspedes (nombre, correo electrónico), hotel,
-  habitación y fechas de estadía de reservas que no pertenecen al atacante. Reproducible por
-  simple enumeración del parámetro `id`.
+  habitación, fechas de estadía y estado de pago de reservas que no pertenecen al atacante.
+  Ejemplo real extraído con el usuario "Test Uno" (sin reservas propias):
+  `Reserva #1 — Cliente: Ana Cliente · Email: ana@mail.cr · Hotel Arenal View · Sencilla ·
+  2026-12-01 a 2026-12-03 · estado: pagada`. Reproducible por simple enumeración del parámetro `id`.
 - **f. Remediación:**
   - *Inmediata (workaround):* validar en `ver_reserva.php` que `reserva.usuario_id` coincida con
     el id del usuario en sesión antes de mostrar el detalle; devolver 403 en caso contrario.
   - *Permanente:* aplicar control de acceso a nivel de objeto (ownership check) en todos los
     endpoints que reciben identificadores, usar identificadores no predecibles (UUID) y centralizar
     la verificación de autorización.
-### Hallazgo V-03: ...
+### Hallazgo V-03: Configuración de seguridad deficiente — fuga de versión, cabeceras de seguridad ausentes y cookie de sesión sin `HttpOnly`/`Secure` — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A05 – Security Misconfiguration**
+  - WSTG: **WSTG-INFO-02 / WSTG-CONF-07 / WSTG-SESS-02**
+  - CWE: **CWE-16 (Configuration)** / **CWE-200 (Information Exposure)** / **CWE-1004 (Cookie sin HttpOnly)**
+  - CVSS v3.1: **5.3 (Medio)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N`
+- **b. Ubicación:** Respuestas HTTP de toda la aplicación · cabeceras de `/` y cookie `PHPSESSID`.
+- **c. Descripción técnica e impacto:**
+  1. La cabecera `X-Powered-By: PHP/8.4.27` revela la versión exacta del intérprete, facilitando
+     la búsqueda de exploits específicos.
+  2. Faltan cabeceras de seguridad: **sin** `Strict-Transport-Security` (HSTS), `Content-Security-Policy`,
+     `X-Frame-Options` ni `X-Content-Type-Options` → expone a clickjacking, MIME sniffing y degradación a HTTP.
+  3. La cookie de sesión `PHPSESSID` se emite **sin el atributo `HttpOnly`** (accesible desde
+     JavaScript → robo de sesión si hay XSS) y **sin `Secure`**, con una vida de 30 días (`Max-Age=2592000`).
+- **d. PoC paso a paso:**
+  ```http
+  GET / HTTP/2
+  Host: room404.iti922.tusandbox.com
+  ```
+  Respuesta (extracto):
+  ```
+  x-powered-by: PHP/8.4.27
+  set-cookie: PHPSESSID=...; expires=...; Max-Age=2592000; path=/; SameSite=Lax
+  (sin Strict-Transport-Security, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options;
+   la cookie no incluye HttpOnly ni Secure)
+  ```
+  Evidencia: `recon_headers_01.png`, `misconfig_headers_01.png`.
+- **e. Datos/condiciones:** Observable en cualquier respuesta de la app, sin autenticación.
+- **f. Remediación:**
+  - *Inmediata:* ocultar `X-Powered-By` (`expose_php = Off`), marcar la cookie con `HttpOnly`,
+    `Secure` y reducir su vida útil (`session.cookie_httponly=1`, `session.cookie_secure=1`).
+  - *Permanente:* añadir cabeceras de seguridad en el servidor web (HSTS, CSP, X-Frame-Options,
+    X-Content-Type-Options) y revisar la configuración con una línea base (CIS/OWASP ASVS).
 ### Hallazgo V-04: ...
 ### Hallazgo V-05: ...
 
