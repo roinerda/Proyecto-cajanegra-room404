@@ -67,6 +67,7 @@
 |---|---|---|---|---|
 | `[2026-12-06 21:30]` | Mapeo del panel admin | GET `admin/index.php` (cookie admin) | Secciones: `hoteles.php`, `habitaciones.php`, `reservas.php`, `logout.php`. | admin_map_01 |
 | `[2026-12-06 21:31]` | Control de acceso portada admin | GET `admin/index.php` sin sesión | HTTP **302** (protegida, redirige a login). | admin_noauth_01 |
+| `[2026-12-06 21:33]` | Control de acceso sub-páginas admin | GET `admin/{hoteles,habitaciones,reservas}.php` sin sesión | Todas HTTP **302** → control de acceso correcto (prueba negativa documentada). | admin_noauth_02 |
 
 ---
 
