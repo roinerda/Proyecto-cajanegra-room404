@@ -97,7 +97,7 @@ falsos positivos.
 | E01 | Home / buscador | `/index.php` | GET/POST | _(por confirmar)_ | No |
 | E02 | Info estática | `/acerca.php` | GET | — | No |
 | E03 | Detalle de hotel | `/hotel.php?id=N` | GET | `id` (numérico) | No |
-| E04 | Autenticación | `/login.php` | GET/POST | _(campos por confirmar)_ | No |
+| E04 | Autenticación | `/login.php` | POST | `email`, `password` | No |
 | E05 | Reservas del usuario | `/mis_reservas.php` | GET | _(id de reserva?)_ | Sí |
 
 > Tecnología: nginx + PHP 8.4.27, sesiones vía cookie `PHPSESSID`.

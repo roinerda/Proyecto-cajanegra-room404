@@ -39,6 +39,8 @@
 - `login.php` → probar **SQLi** en login (A03) y **fuerza bruta** (A07).
 - `mis_reservas.php` → probar **IDOR** / control de acceso (A01).
 
+| `[2026-12-06 21:28]` | Inspección del form de login | `curl -sk .../login.php \| grep name=/action=` | POST a `login.php` con campos `email` y `password`. Sin registro público visible. | recon_login_01 |
+
 ## Fase 4 — Análisis de vulnerabilidades
 
 | Fecha/Hora | Prueba | Comando / Payload | Resultado | Evidencia |
