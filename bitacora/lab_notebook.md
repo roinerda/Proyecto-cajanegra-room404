@@ -27,10 +27,17 @@
 | `[2026-12-06 21:12]` | Atributos de cookie de sesión | (misma respuesta) | `PHPSESSID` **sin `Secure` ni `HttpOnly`**; `SameSite=Lax`; `Max-Age=2592000` (30 días) → candidato WSTG-SESS. | recon_headers_01 |
 | `[2026-12-06 21:12]` | Cabeceras de seguridad | (misma respuesta) | Ausentes: HSTS, CSP, X-Frame-Options, X-Content-Type-Options → candidato A05. | recon_headers_01 |
 
+| `[2026-12-06 21:20]` | Mapeo de enlaces/formularios | `curl -sk https://room404.../ \| grep -oiE '(href\|action)="[^"]*"'` | Páginas: `index.php`, `acerca.php`, `hotel.php?id=N`, `login.php`, `mis_reservas.php`. | recon_map_01 |
+
 **Hallazgos candidatos abiertos tras el Paso 1:**
 - C-01: Cookie de sesión sin `HttpOnly`/`Secure` (A02/A05, WSTG-SESS).
 - C-02: Fuga de versión de software en cabeceras (A05, WSTG-INFO/CONF).
 - C-03: Cabeceras de seguridad ausentes (A05).
+
+**Superficie de ataque priorizada tras el Paso 2:**
+- `hotel.php?id=N` → probar **SQLi** en `id` (A03) y **IDOR** (A01).
+- `login.php` → probar **SQLi** en login (A03) y **fuerza bruta** (A07).
+- `mis_reservas.php` → probar **IDOR** / control de acceso (A01).
 
 ## Fase 4 — Análisis de vulnerabilidades
 
