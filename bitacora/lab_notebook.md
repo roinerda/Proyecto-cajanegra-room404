@@ -65,7 +65,8 @@
 
 | Fecha/Hora | Prueba | Comando / Payload | Resultado | Evidencia |
 |---|---|---|---|---|
-| | | | | |
+| `[2026-12-06 21:30]` | Mapeo del panel admin | GET `admin/index.php` (cookie admin) | Secciones: `hoteles.php`, `habitaciones.php`, `reservas.php`, `logout.php`. | admin_map_01 |
+| `[2026-12-06 21:31]` | Control de acceso portada admin | GET `admin/index.php` sin sesión | HTTP **302** (protegida, redirige a login). | admin_noauth_01 |
 
 ---
 
