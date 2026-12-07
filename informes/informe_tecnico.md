@@ -26,16 +26,66 @@ _(Logo UTN, título, integrantes, curso, fecha, confidencialidad.)_
 - Ventana de pruebas, limitaciones y suposiciones.
 
 ## 4. Metodología _(2–3 pág. · Roiner)_
-- PTES y WSTG: cómo se aplicó cada fase.
-- Tabla de herramientas:
+
+La auditoría se condujo siguiendo el **Penetration Testing Execution Standard (PTES)** como
+marco del proceso y la **OWASP Web Security Testing Guide (WSTG) v4.2** como catálogo de
+pruebas. Los hallazgos se clasificaron contra el **OWASP Top 10:2025**, se mapearon a su **CWE**
+y se calificaron con **CVSS v3.1** (vector completo documentado por hallazgo).
+
+Todas las pruebas se realizaron en modalidad **caja negra**: desde la perspectiva de un atacante
+externo, únicamente a través de la URL pública `https://room404.iti922.tusandbox.com`, sin acceso
+al código fuente, al servidor ni a materiales de los autores de la aplicación. El análisis fue
+**manual con apoyo de herramientas**; las salidas automáticas se verificaron a mano para descartar
+falsos positivos.
+
+### 4.1 Aplicación de las 7 fases de PTES
+
+| Fase PTES | Cómo se aplicó en esta auditoría | Producto |
+|---|---|---|
+| **1. Pre-engagement** | Se definió el alcance (solo Room 404), las reglas de engagement y la ventana de pruebas a partir del contrato simulado. | Doc. de alcance (§3) |
+| **2. Intelligence Gathering** | Mapeo de páginas y endpoints con proxy, fuzzing de rutas, fingerprinting tecnológico, revisión de archivos expuestos y análisis del login/sesión. (WSTG-INFO, WSTG-CONF) | Mapa + tabla de entradas (§5) |
+| **3. Threat Modeling** | Identificación de activos del negocio hotelero, vectores de ataque y amenazas priorizadas según OWASP Top 10:2025. | Matriz y diagrama (§6) |
+| **4. Vulnerability Analysis** | Cada funcionalidad se probó contra las categorías WSTG (ATHN, AUTHZ, SESS, INPV, ERRH, CRYP, BUSL, CLNT) registrando hallazgos candidatos con ubicación y evidencia. | Lista de candidatos |
+| **5. Exploitation** | Cada hallazgo se confirmó con una PoC controlada y reproducible, documentando payload, petición/respuesta HTTP y capturas. | PoC por hallazgo (§7) |
+| **6. Post-Exploitation** | Evaluación de escalamiento de privilegios, datos accesibles, persistencia y cadenas de ataque, sin salir del contenedor de la aplicación. | Análisis de impacto (§8) |
+| **7. Reporting** | Calificación CVSS, priorización de la remediación y redacción del informe técnico y ejecutivo. | Ambos informes |
+
+### 4.2 Técnicas WSTG v4.2 aplicadas
+
+- **WSTG-INFO / WSTG-CONF** — Recolección de información y pruebas de configuración.
+- **WSTG-ATHN** — Autenticación (fuerza bruta, políticas de contraseña, mensajes de error).
+- **WSTG-AUTHZ** — Autorización (IDOR, escalamiento vertical/horizontal, forced browsing).
+- **WSTG-SESS** — Gestión de sesiones (tokens, cookies, JWT, expiración).
+- **WSTG-INPV** — Validación de entradas (SQLi, XSS, inyecciones).
+- **WSTG-ERRH** — Manejo de errores (fugas de información en mensajes).
+- **WSTG-CRYP** — Criptografía (TLS, almacenamiento, secretos débiles).
+- **WSTG-BUSL** — Lógica de negocio (manipulación de precios, flujos de reserva).
+- **WSTG-CLNT** — Lado cliente (XSS reflejado/almacenado, controles del navegador).
+
+### 4.3 Tabla de herramientas
+
+> Completar la columna **Versión** con la que realmente usaron (ej. `nmap --version`).
 
 | Herramienta | Versión | Propósito | Fase PTES |
 |---|---|---|---|
-| Burp Suite / ZAP | | Proxy interceptor | 2–5 |
-| Nmap | | Fingerprinting | 2 |
-| SQLMap | | Explotación SQLi | 4–5 |
-| ffuf / Gobuster | | Fuzzing de rutas | 2 |
-| jwt_tool | | Análisis de JWT | 4 |
+| Burp Suite Community / OWASP ZAP | _(completar)_ | Proxy interceptor, repetición de peticiones, mapeo | 2–5 |
+| Nmap | _(completar)_ | Descubrimiento de servicios y fingerprinting | 2 |
+| WhatWeb | _(completar)_ | Identificación de tecnologías web | 2 |
+| ffuf / Gobuster | _(completar)_ | Fuzzing de directorios y archivos | 2 |
+| Nikto | _(completar)_ | Escaneo de configuraciones inseguras | 2–4 |
+| SQLMap | _(completar)_ | Confirmación y explotación de SQLi | 4–5 |
+| Hydra | _(completar)_ | Fuerza bruta de autenticación | 4 |
+| jwt_tool | _(completar)_ | Análisis y manipulación de JWT | 4 |
+| cURL | _(completar)_ | Peticiones manuales y scripts de PoC | 2–5 |
+| CyberChef | _(completar)_ | Decodificación / análisis de datos | 4–5 |
+| DevTools del navegador | _(completar)_ | Inspección de tráfico y lado cliente | 2–5 |
+
+### 4.4 Ambiente de pruebas
+
+- **Objetivo:** `https://room404.iti922.tusandbox.com` (contenedor dentro de la caja negra, IP 192.168.56.80).
+- **Sistema atacante:** Kali Linux en la red host-only `192.168.56.0/24`.
+- **Intercepción:** Burp Suite / ZAP con su certificado CA instalado en el navegador de pruebas.
+- **Restablecimiento de estado:** `vagrant destroy -f && vagrant up` cuando una prueba alteró los datos.
 
 ## 5. Reconocimiento _(3–5 pág. · Roiner)_
 - Mapa de la aplicación.
