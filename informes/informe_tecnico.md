@@ -258,7 +258,51 @@ falsos positivos.
     de al menos 8–12 caracteres con complejidad.
   - *Permanente:* implementar rate limiting, CAPTCHA tras N fallos, MFA, detección de credential
     stuffing y verificación contra listas de contraseñas comprometidas.
-### Hallazgo V-05: ...
+### Hallazgo V-05: Fallo de lógica de negocio — reserva marcada como "pagada" sin pago verificado — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A04 – Insecure Design**
+  - WSTG: **WSTG-BUSL-01 / WSTG-BUSL-02**
+  - CWE: **CWE-840 (Business Logic Errors)** / **CWE-602 (Client-Side Enforcement of Server-Side Security)**
+  - CVSS v3.1: **6.5 (Medio)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N`
+- **b. Ubicación:** `POST /reservar.php` · opción **"Confirmar sin pagar"** · campo `comprobante`.
+- **c. Descripción técnica e impacto:** El flujo de reserva permite confirmar una reserva con la
+  opción "Confirmar sin pagar" adjuntando un archivo arbitrario como "comprobante". La reserva
+  resultante queda en estado **"pagada"** sin ninguna validación real del pago. Impacto: fraude —
+  un cliente obtiene reservas confirmadas/pagadas sin desembolsar dinero; pérdida directa de ingresos.
+- **d. PoC paso a paso:** Enviar la reserva de la habitación 1 con fechas válidas y un archivo
+  cualquiera en `comprobante`; la reserva #3 creada aparece en *Mis reservas* con estado **"pagada"**.
+  Evidencia: `a04_reserva_pagada_01.png`.
+- **e. Datos/condiciones:** Explotable por cualquier usuario autenticado de bajo privilegio.
+- **f. Remediación:** validar el pago contra una pasarela real antes de marcar "pagada"; no confiar
+  en la acción del cliente; registrar el estado de pago solo tras confirmación del proveedor de pagos.
+
+### Hallazgo V-06: Subida de archivos sin restricción → Ejecución Remota de Código (RCE) — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A04 – Insecure Design** (también relacionado con A05)
+  - WSTG: **WSTG-BUSL-09 (Upload of Malicious Files)**
+  - CWE: **CWE-434 (Unrestricted Upload of File with Dangerous Type)**
+  - CVSS v3.1: **9.8 (Crítico)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H`
+- **b. Ubicación:** `POST /reservar.php` · campo `comprobante` (file) → archivo servido en `/uploads/`.
+- **c. Descripción técnica e impacto:** El campo "comprobante de pago" acepta **cualquier tipo de
+  archivo**, conserva el **nombre y la extensión originales** y lo almacena en `/uploads/`, un
+  directorio donde el servidor **ejecuta PHP**. Un atacante sube un archivo `.php` (webshell) y lo
+  invoca por URL, logrando **ejecución remota de código** en el contenedor de la aplicación.
+- **d. PoC paso a paso:**
+  1. Crear `poc_room404.php` con `<?php echo "RCE_POC_ROOM404_OK"; ?>`.
+  2. Enviarlo como `comprobante` en una reserva (`POST /reservar.php`, `multipart/form-data`).
+  3. El detalle de la reserva muestra `Comprobante: poc_room404.php`; la ruta real es `/uploads/poc_room404.php`.
+  4. `GET /uploads/poc_room404.php` → la respuesta imprime **`RCE_POC_ROOM404_OK`**, confirmando
+     que el servidor ejecutó el código. Evidencia: `rce_upload_01.png`, `rce_exec_01.png`.
+- **e. Acceso obtenido:** Ejecución de código PHP arbitrario en el servidor (webshell), base para
+  ejecutar comandos del sistema y acceder a datos y configuración de la aplicación (ver §8).
+- **f. Remediación:**
+  - *Inmediata:* rechazar extensiones ejecutables, validar el tipo MIME real, renombrar los archivos
+    con un nombre aleatorio y extensión fija, y desactivar la ejecución de PHP en `/uploads/`
+    (`php_admin_flag engine off` / configuración de nginx).
+  - *Permanente:* almacenar los archivos fuera del *document root* o en un servicio de objetos,
+    servirlos vía un manejador que nunca los interprete, y escanear el contenido subido.
 
 ## 8. Post-explotación _(3–5 pág. · lidera Compañero)_
 Por cada hallazgo crítico:

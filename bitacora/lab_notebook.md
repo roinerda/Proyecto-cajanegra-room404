@@ -78,6 +78,13 @@
 - Confirmado: 302 a zona autenticada (vs 200 línea base) + sesión con rol Administrador.
 - Nuevo punto de entrada descubierto: `admin/index.php` (panel de administración).
 
+| `[2026-12-06 22:20]` | Reserva sin pago (A04) | POST `reservar.php` opción 'Confirmar sin pagar' + archivo cualquiera | Reserva #3 creada con estado **pagada** sin pago real. **VULNERABLE.** | a04_reserva_pagada_01 |
+| `[2026-12-06 22:25]` | **Upload de .php (RCE)** | POST `reservar.php` comprobante=`poc_room404.php` | Guardado como `/uploads/poc_room404.php` (sin filtrar extensión). | rce_upload_01 |
+| `[2026-12-06 22:26]` | **Confirmar RCE** | GET `/uploads/poc_room404.php` | Imprime **RCE_POC_ROOM404_OK** → **RCE CONFIRMADA.** | rce_exec_01 |
+
+**🔴 V-05 — Lógica de negocio: reserva 'pagada' sin pago (A04 Insecure Design · CWE-840).**
+**🔴🔴 V-06 — Upload sin restricción → RCE (A04/CWE-434 · CVSS 9.8).** Webshell en `/uploads/`.
+
 ## Fase 6 — Post-explotación
 
 | Fecha/Hora | Prueba | Comando / Payload | Resultado | Evidencia |
