@@ -54,9 +54,12 @@
 | `[2026-12-06 21:21]` | Línea base login fallido | POST `login.php` email=`test@test.com` pass=`incorrecta123` | HTTP **200**, re-muestra login, nav "Iniciar sesión" (no autenticado). | login_baseline_01 |
 | `[2026-12-06 21:23]` | **SQLi bypass de login** | POST `login.php` email=`' OR '1'='1' -- -` pass=`x` | HTTP **302 → index.php** con sesión nueva. **VULNERABLE: bypass de autenticación.** | login_sqli_01 |
 
-**🔴 V-01 — SQL Injection / Bypass de autenticación en `login.php` (campo `email`)**
-- OWASP A03:2025 (Injection) · WSTG-INPV / WSTG-ATHN · CWE-89 · CVSS ~9.8 (Crítico).
-- Confirmado por diferencia de comportamiento vs. línea base (200 vs 302 a zona autenticada).
+| `[2026-12-06 21:24]` | Confirmar sesión del bypass | GET `index.php` con cookie obtenida | **"Hola, Administrador"** + enlace a `admin/index.php` + logout. Entramos como **ADMIN**. | login_sqli_admin_01 |
+
+**🔴 V-01 — SQL Injection / Bypass de autenticación → cuenta de Administrador en `login.php` (campo `email`)**
+- OWASP A03:2025 (Injection) · WSTG-INPV-05 / WSTG-ATHN-04 · CWE-89/CWE-287 · CVSS 9.8 (Crítico).
+- Confirmado: 302 a zona autenticada (vs 200 línea base) + sesión con rol Administrador.
+- Nuevo punto de entrada descubierto: `admin/index.php` (panel de administración).
 
 ## Fase 6 — Post-explotación
 

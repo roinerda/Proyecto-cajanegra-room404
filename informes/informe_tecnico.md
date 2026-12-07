@@ -99,6 +99,7 @@ falsos positivos.
 | E03 | Detalle de hotel | `/hotel.php?id=N` | GET | `id` (numérico) | No |
 | E04 | Autenticación | `/login.php` | POST | `email`, `password` | No |
 | E05 | Reservas del usuario | `/mis_reservas.php` | GET | _(id de reserva?)_ | Sí |
+| E06 | Panel de administración | `/admin/index.php` | GET | _(por confirmar)_ | Sí (admin) |
 
 > Tecnología: nginx + PHP 8.4.27, sesiones vía cookie `PHPSESSID`.
 
@@ -116,13 +117,42 @@ falsos positivos.
 > Reparto: Roiner y Compañero redactan la **mitad de las fichas** cada uno.
 > Repetir esta plantilla por cada hallazgo (mínimo 5, de 5 categorías distintas).
 
-### Hallazgo V-01: _(nombre)_ — _(responsable)_
-- **a. Clasificación:** categoría OWASP Top 10:2025 · prueba WSTG · CWE · CVSS (puntaje + vector).
-- **b. Ubicación:** funcionalidad · URL · parámetro · método HTTP.
-- **c. Descripción técnica e impacto técnico.**
-- **d. PoC paso a paso** (petición y respuesta HTTP completas + capturas).
-- **e. Datos o acceso obtenido** y condiciones de reproducibilidad.
-- **f. Remediación:** solución inmediata (workaround) y solución permanente.
+### Hallazgo V-01: Inyección SQL en el login con bypass de autenticación y toma de cuenta de administrador — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A03 – Injection**
+  - WSTG: **WSTG-INPV-05 (SQL Injection)** y **WSTG-ATHN-04 (bypass de autenticación)**
+  - CWE: **CWE-89 (SQL Injection)** / **CWE-287 (Improper Authentication)**
+  - CVSS v3.1: **9.8 (Crítico)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`
+- **b. Ubicación:** Funcionalidad de inicio de sesión · `POST /login.php` · parámetro **`email`**.
+- **c. Descripción técnica e impacto:** El parámetro `email` se concatena sin sanitizar en la
+  consulta SQL de autenticación. Un payload que cierra la cadena y añade una condición siempre
+  verdadera (`' OR '1'='1' -- -`) hace que la consulta devuelva el primer usuario de la tabla
+  (la cuenta **Administrador**), autenticando al atacante **sin credenciales válidas**. Impacto:
+  acceso administrativo total de forma remota y no autenticada.
+- **d. PoC paso a paso:**
+  1. Petición de ataque:
+     ```http
+     POST /login.php HTTP/2
+     Host: room404.iti922.tusandbox.com
+     Content-Type: application/x-www-form-urlencoded
+
+     email=' OR '1'='1' -- -&password=x
+     ```
+  2. Respuesta: `HTTP/2 302` con `Location: index.php` y una cookie `PHPSESSID` autenticada
+     (vs. la línea base con credenciales inválidas, que devuelve `HTTP/2 200` y re-muestra el login).
+     Evidencia: `login_baseline_01.png`, `login_sqli_01.png`.
+  3. Confirmación de la sesión con la cookie obtenida:
+     `GET /index.php` → la página responde **"Hola, Administrador"**, muestra el enlace al panel
+     **`admin/index.php`** y la opción **logout**. Evidencia: `login_sqli_admin_01.png`.
+- **e. Acceso obtenido:** Sesión autenticada con rol **Administrador** y acceso al panel de
+  administración (`/admin/index.php`). Reproducible siempre; el payload no depende de datos previos.
+- **f. Remediación:**
+  - *Inmediata (workaround):* aplicar consultas parametrizadas / sentencias preparadas en el login
+    y rechazar la entrada con comillas o comentarios SQL.
+  - *Permanente:* usar PDO/MySQLi con **prepared statements** en toda la app, validar y normalizar
+    entradas, almacenar contraseñas con `password_hash()` y verificarlas en el código (no en SQL),
+    y aplicar el principio de mínimo privilegio a la cuenta de base de datos.
 
 ### Hallazgo V-02: ...
 ### Hallazgo V-03: ...
