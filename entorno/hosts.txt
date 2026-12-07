@@ -1,0 +1,8 @@
+# Agregar estas lineas al archivo hosts del equipo anfitrion
+# Linux/macOS: /etc/hosts   |   Windows: C:\Windows\System32\drivers\etc\hosts
+# Solo es necesario si el DNS no resuelve *.iti922.tusandbox.com a la IP privada.
+
+192.168.56.80 streampulse.iti922.tusandbox.com februaryshop.iti922.tusandbox.com
+192.168.56.80 espresso.iti922.tusandbox.com biblioteca.iti922.tusandbox.com
+192.168.56.80 room404.iti922.tusandbox.com tienda.iti922.tusandbox.com
+192.168.56.80 vulnshop.iti922.tusandbox.com yogurjs.iti922.tusandbox.com
