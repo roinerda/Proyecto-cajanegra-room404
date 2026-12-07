@@ -54,6 +54,7 @@
 | `[2026-12-06 21:53]` | Política de contraseñas (A07) | POST `registro.php` password=`123` | HTTP 302, **cuenta creada** → acepta contraseñas débiles. | auth_weakpass_01 |
 | `[2026-12-06 21:58]` | SQLi en `hotel.php?id` (prueba) | `id=1 AND 1=1` vs `1 AND 1=2` | Mismo tamaño (2870 b) → **no inyectable** (id casteado a entero). Prueba negativa. | sqli_hotel_neg_01 |
 | `[2026-12-06 21:59]` | SQLi en `ver_reserva.php?id` (prueba) | `id=1 AND 1=1` vs `1 AND 1=2` | Mismo tamaño (2112 b) → **no inyectable** (id casteado a entero). Prueba negativa. | sqli_reserva_neg_01 |
+| `[2026-12-06 22:05]` | SQLi en buscador `index.php?q` | `q=Arenal%' AND '1'='1' -- -` vs `'1'='2'` | Mismo tamaño (2200 b) → **no inyectable** (consulta parametrizada). Prueba negativa. | sqli_buscador_neg_01 |
 
 **🔴 V-02 — IDOR en `ver_reserva.php` (A01 Broken Access Control · CWE-639 · CVSS 6.5)**
 - Usuario de bajo privilegio lee reservas ajenas por enumeración del parámetro `id`.
