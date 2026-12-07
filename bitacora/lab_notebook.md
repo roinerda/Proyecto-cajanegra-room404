@@ -84,6 +84,7 @@
 
 **🔴 V-05 — Lógica de negocio: reserva 'pagada' sin pago (A04 Insecure Design · CWE-840).**
 **🔴🔴 V-06 — Upload sin restricción → RCE (A04/CWE-434 · CVSS 9.8).** Webshell en `/uploads/`.
+**🔴 V-07 — Contraseñas en MD5 sin sal (A02 Cryptographic Failures · CWE-916).** admin=MD5('admin').
 
 ## Fase 6 — Post-explotación
 
@@ -91,6 +92,8 @@
 |---|---|---|---|---|
 | `[2026-12-06 22:30]` | Ejecución de comandos (RCE) | GET `/uploads/s.php?c=id` | **uid=33(www-data)** → ejecución de comandos del sistema. | postexp_id_01 |
 | `[2026-12-06 22:31]` | Info del contenedor | `whoami;hostname;uname -a` | Contenedor `d99f96a578f1`, Debian, kernel 6.1 → control del contenedor. | postexp_host_01 |
+| `[2026-12-06 22:35]` | Lectura de config de BD | `cat config/db.php` | Credenciales BD `room404`/`room404`, web root `/var/www/html`. display_errors=On confirma A05. | postexp_dbconf_01 |
+| `[2026-12-06 22:38]` | **Volcado de credenciales (A02)** | `cat db/room404.sql` | Contraseñas en **MD5 sin sal**: admin=MD5('admin'), ana/luis=MD5('1234'). **A02 confirmado.** | a02_md5_dump_01 |
 | `[2026-12-06 21:30]` | Mapeo del panel admin | GET `admin/index.php` (cookie admin) | Secciones: `hoteles.php`, `habitaciones.php`, `reservas.php`, `logout.php`. | admin_map_01 |
 | `[2026-12-06 21:31]` | Control de acceso portada admin | GET `admin/index.php` sin sesión | HTTP **302** (protegida, redirige a login). | admin_noauth_01 |
 | `[2026-12-06 21:33]` | Control de acceso sub-páginas admin | GET `admin/{hoteles,habitaciones,reservas}.php` sin sesión | Todas HTTP **302** → control de acceso correcto (prueba negativa documentada). | admin_noauth_02 |

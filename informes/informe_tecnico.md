@@ -304,23 +304,97 @@ falsos positivos.
   - *Permanente:* almacenar los archivos fuera del *document root* o en un servicio de objetos,
     servirlos vía un manejador que nunca los interprete, y escanear el contenido subido.
 
+### Hallazgo V-07: Almacenamiento de contraseñas con hash débil (MD5 sin sal) — _(Roiner)_
+
+- **a. Clasificación:**
+  - OWASP Top 10:2025: **A02 – Cryptographic Failures**
+  - WSTG: **WSTG-ATHN-07 / WSTG-CRYP-04**
+  - CWE: **CWE-916 (Use of Password Hash With Insufficient Computational Effort)** / **CWE-759 (sin sal)**
+  - CVSS v3.1: **7.5 (Alto)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`
+- **b. Ubicación:** Tabla `usuarios`, columna `password` (hash de autenticación).
+- **c. Descripción técnica e impacto:** Las contraseñas se almacenan como **MD5 sin sal**, un
+  algoritmo criptográficamente roto y rápido de forzar. Las contraseñas sembradas son además
+  triviales (`admin`, `1234`). Cualquier compromiso de la base de datos (p. ej. vía la RCE de V-06)
+  expone todas las credenciales, que se recuperan en segundos con diccionarios o tablas rainbow.
+- **d. PoC paso a paso:** Tras obtener RCE (V-06), lectura de `db/room404.sql`:
+  ```sql
+  INSERT INTO usuarios (nombre, email, password, rol) VALUES
+   ('Administrador','admin@room404.cr', MD5('admin'),  'admin'),
+   ('Ana Cliente',  'ana@mail.cr',      MD5('1234'),   'cliente'),
+   ('Luis Cliente', 'luis@mail.cr',     MD5('1234'),   'cliente');
+  ```
+  Los hashes MD5 corresponden a contraseñas triviales, verificables al instante.
+  Evidencia: `a02_md5_dump_01.png`.
+- **e. Datos obtenidos:** Credenciales de los 3 usuarios, incluida la cuenta **admin**.
+  Cadena de explotación documentada: subida de archivo (V-06) → RCE → lectura de la BD.
+- **f. Remediación:**
+  - *Inmediata:* re-hashear las contraseñas con `password_hash()` (bcrypt/argon2) en el próximo login
+    y forzar el cambio de contraseñas triviales.
+  - *Permanente:* usar `password_hash()`/`password_verify()` con bcrypt o Argon2id, aplicar política
+    de contraseñas y rotar las credenciales comprometidas.
+
 ## 8. Post-explotación _(3–5 pág. · lidera Compañero)_
-Por cada hallazgo crítico:
-- Acceso inicial.
-- Escalamiento de privilegios.
-- Persistencia.
-- Datos accesibles.
-- Impacto en Confidencialidad, Integridad y Disponibilidad.
-- Cadenas de ataque **con diagrama**.
+
+### 8.1 Cadena de ataque principal: usuario anónimo → RCE → compromiso total
+
+```
+[1] Registro público (usuario de bajo privilegio)
+      │  POST /registro.php (acepta pass débil "123")
+      ▼
+[2] Subida de webshell como "comprobante de pago"   (V-06, CWE-434)
+      │  POST /reservar.php  comprobante=poc.php  → /uploads/poc.php
+      ▼
+[3] Ejecución Remota de Código                       (V-06)
+      │  GET /uploads/s.php?c=<comando>   → uid=33(www-data)
+      ▼
+[4] Lectura de la base de datos y el código fuente
+      │  cat config/db.php  (room404/room404)  ·  cat db/room404.sql
+      ▼
+[5] Volcado de credenciales (MD5 trivial)            (V-07, CWE-916)
+      │  admin@room404.cr = MD5('admin')
+      ▼
+[6] Toma de cuenta de Administrador  → control total de la aplicación
+```
+
+> Ruta alternativa de acceso admin sin registro: **SQLi en el login (V-01)** con
+> `' OR '1'='1' -- -` → sesión de Administrador directa.
+
+### 8.2 Análisis por hallazgo crítico
+
+| Aspecto | V-01 (SQLi login) | V-06 (Upload → RCE) |
+|---|---|---|
+| **Acceso inicial** | No autenticado | Usuario normal (registro público) |
+| **Escalamiento** | Directo a admin | www-data → lectura de credenciales admin |
+| **Persistencia** | Reutilizar el bypass o la cookie admin | Webshell en `/uploads/` (hasta reconstruir la caja) |
+| **Datos accesibles** | Todo el panel admin | Código fuente, BD completa, credenciales |
+| **Confidencialidad** | Alta (PII, reservas) | Alta (toda la BD) |
+| **Integridad** | Alta (admin puede modificar) | Alta (RCE escribe en el server) |
+| **Disponibilidad** | Media | Alta (control del contenedor) |
+
+### 8.3 Datos accesibles
+- **Credenciales:** 3 usuarios (incl. admin) con contraseñas MD5 triviales.
+- **PII de huéspedes:** nombres, correos, hoteles, fechas y estado de pago de todas las reservas.
+- **Configuración:** credenciales de BD (`room404`/`room404`), web root `/var/www/html`, contenedor `d99f96a578f1`.
+
+> **Alcance respetado:** toda la post-explotación se realizó **dentro del contenedor de Room 404**;
+> no se intentó salir al anfitrión ni tocar otras aplicaciones (conforme a las reglas de engagement).
 
 ## 9. Matriz de vulnerabilidades _(1–2 pág. · Roiner)_
 
 | ID | Nombre | Categoría OWASP | CWE | CVSS | Severidad | Estado |
 |---|---|---|---|---|---|---|
-| V-01 | | | | | | |
+| V-01 | SQLi en login → bypass de autenticación (admin) | A03 Injection | CWE-89 | 9.8 | Crítico | Confirmado |
+| V-06 | Subida de archivos sin restricción → RCE | A04 Insecure Design | CWE-434 | 9.8 | Crítico | Confirmado |
+| V-02 | IDOR en `ver_reserva.php` (PII de huéspedes) | A01 Broken Access Control | CWE-639 | 6.5 | Alto | Confirmado |
+| V-04 | Fuerza bruta sin bloqueo + contraseñas débiles | A07 Auth Failures | CWE-307/521 | 7.5 | Alto | Confirmado |
+| V-07 | Contraseñas en MD5 sin sal | A02 Cryptographic Failures | CWE-916 | 7.5 | Alto | Confirmado |
+| V-05 | Reserva "pagada" sin pago verificado | A04 Insecure Design | CWE-840 | 6.5 | Medio-Alto | Confirmado |
+| V-03 | Fuga de versión, cabeceras ausentes, cookie sin HttpOnly | A05 Security Misconfiguration | CWE-16/200/1004 | 5.3 | Medio | Confirmado |
 
-- Gráfico por severidad.
-- Gráfico por categoría.
+**Resumen:** 7 hallazgos confirmados en **6 categorías** del OWASP Top 10:2025 (A01, A02, A03, A04, A05, A07). 2 críticos, 3 altos, 2 medios.
+
+- Gráfico por severidad: Crítico 2 · Alto 3 · Medio 2.
+- Gráfico por categoría: A04 (2), A03 (1), A01 (1), A02 (1), A05 (1), A07 (1).
 
 ## 10. Conclusiones y recomendaciones _(3–4 pág. · Compañero)_
 - Patrones observados.
