@@ -52,6 +52,8 @@
 | `[2026-12-06 21:50]` | Cabeceras de seguridad (A05) | chequeo de 4 cabeceras | Todas **AUSENTES** (HSTS, CSP, X-Frame-Options, X-Content-Type-Options). | misconfig_headers_01 |
 | `[2026-12-06 21:52]` | Fuerza bruta sin bloqueo (A07) | 10x POST `login.php` con pass incorrecta a `ana@mail.cr` | 10x HTTP 200, **sin bloqueo/captcha** → sin protección fuerza bruta. | auth_bruteforce_01 |
 | `[2026-12-06 21:53]` | Política de contraseñas (A07) | POST `registro.php` password=`123` | HTTP 302, **cuenta creada** → acepta contraseñas débiles. | auth_weakpass_01 |
+| `[2026-12-06 21:58]` | SQLi en `hotel.php?id` (prueba) | `id=1 AND 1=1` vs `1 AND 1=2` | Mismo tamaño (2870 b) → **no inyectable** (id casteado a entero). Prueba negativa. | sqli_hotel_neg_01 |
+| `[2026-12-06 21:59]` | SQLi en `ver_reserva.php?id` (prueba) | `id=1 AND 1=1` vs `1 AND 1=2` | Mismo tamaño (2112 b) → **no inyectable** (id casteado a entero). Prueba negativa. | sqli_reserva_neg_01 |
 
 **🔴 V-02 — IDOR en `ver_reserva.php` (A01 Broken Access Control · CWE-639 · CVSS 6.5)**
 - Usuario de bajo privilegio lee reservas ajenas por enumeración del parámetro `id`.
