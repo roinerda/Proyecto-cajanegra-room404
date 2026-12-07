@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="208.08pt" height="134.712pt" viewBox="0 0 208.08 134.712" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 134.712 
+L 208.08 134.712 
+L 208.08 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 31.5 89.532 
+L 176.58 89.532 
+Q 190.53 89.532 190.53 75.672 
+L 190.53 36.864 
+Q 190.53 23.004 176.58 23.004 
+L 31.5 23.004 
+Q 17.55 23.004 17.55 36.864 
+L 17.55 75.672 
+Q 17.55 89.532 31.5 89.532 
+z
+" clip-path="url(#p2cf5a83680)" style="fill: #2b2f33"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 48.24 78.444 
+C 54.159333 78.444 59.837023 76.107397 64.022623 71.9488 
+C 68.208224 67.790203 70.56 62.149144 70.56 56.268 
+C 70.56 50.386856 68.208224 44.745797 64.022623 40.5872 
+C 59.837023 36.428603 54.159333 34.092 48.24 34.092 
+C 42.320667 34.092 36.642977 36.428603 32.457377 40.5872 
+C 28.271776 44.745797 25.92 50.386856 25.92 56.268 
+C 25.92 62.149144 28.271776 67.790203 32.457377 71.9488 
+C 36.642977 76.107397 42.320667 78.444 48.24 78.444 
+z
+" clip-path="url(#p2cf5a83680)" style="fill: #0aac23; opacity: 0.18"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 104.04 78.444 
+C 109.959333 78.444 115.637023 76.107397 119.822623 71.9488 
+C 124.008224 67.790203 126.36 62.149144 126.36 56.268 
+C 126.36 50.386856 124.008224 44.745797 119.822623 40.5872 
+C 115.637023 36.428603 109.959333 34.092 104.04 34.092 
+C 98.120667 34.092 92.442977 36.428603 88.257377 40.5872 
+C 84.071776 44.745797 81.72 50.386856 81.72 56.268 
+C 81.72 62.149144 84.071776 67.790203 88.257377 71.9488 
+C 92.442977 76.107397 98.120667 78.444 104.04 78.444 
+z
+" clip-path="url(#p2cf5a83680)" style="fill: #fbb315; opacity: 0.18"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 159.84 78.444 
+C 165.759333 78.444 171.437023 76.107397 175.622623 71.9488 
+C 179.808224 67.790203 182.16 62.149144 182.16 56.268 
+C 182.16 50.386856 179.808224 44.745797 175.622623 40.5872 
+C 171.437023 36.428603 165.759333 34.092 159.84 34.092 
+C 153.920667 34.092 148.242977 36.428603 144.057377 40.5872 
+C 139.871776 44.745797 137.52 50.386856 137.52 56.268 
+C 137.52 62.149144 139.871776 67.790203 144.057377 71.9488 
+C 148.242977 76.107397 153.920667 78.444 159.84 78.444 
+z
+" clip-path="url(#p2cf5a83680)" style="fill: #dc3c3d; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #57606a" x="48.24" y="108.363707" transform="rotate(-0 48.24 108.363707)">Aceptable</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans'; fill: #57606a" transform="translate(86.794297 103.702486)">Requiere</text>
+    <text style="font-size: 8.5px; font-family: 'Liberation Sans'; fill: #57606a" transform="translate(87.973008 113.024928)">atención</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="159.84" y="108.3867" transform="rotate(-0 159.84 108.3867)">Crítico</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="104.04" y="12.991003" transform="rotate(-0 104.04 12.991003)">Calificación global: ROJO (crítica)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2cf5a83680">
+   <rect x="3.6" y="3.6" width="200.88" height="127.512"/>
+  </clipPath>
+ </defs>
+</svg>
