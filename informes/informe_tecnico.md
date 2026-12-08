@@ -4,7 +4,7 @@
 **Pareja auditora:** Roiner Durán · Brandon Campos Méndez
 **Aplicación objetivo:** Room 404 — `https://room404.iti922.tusandbox.com` (reservas de hotel)
 **Modalidad:** Caja negra · **Estándares:** PTES · OWASP WSTG v4.2 · OWASP Top 10:2025
-**Fecha:** diciembre de 2026
+**Fecha:** 9 de diciembre de 2026
 
 ---
 
@@ -24,7 +24,7 @@ Ingeniería del Software · ITI-922, Seguridad de TI II
 
 **Pareja auditora:** Roiner Durán · Brandon Campos Méndez
 **Profesor:** Misael Matamoros Soto
-**Fecha:** diciembre 2026
+**Fecha:** 9 de diciembre de 2026
 
 **Clasificación: CONFIDENCIAL** — Contiene detalles de vulnerabilidades explotables.
 
@@ -141,17 +141,15 @@ falsos positivos.
 
 | Herramienta | Versión | Propósito | Fase PTES |
 |---|---|---|---|
-| OWASP ZAP | 2.17.1 | Proxy interceptor, repetición de peticiones, mapeo | 2–5 |
-| Nmap | _(completar)_ | Descubrimiento de servicios y fingerprinting | 2 |
-| WhatWeb | _(completar)_ | Identificación de tecnologías web | 2 |
-| ffuf / Gobuster | _(completar)_ | Fuzzing de directorios y archivos | 2 |
-| Nikto | _(completar)_ | Escaneo de configuraciones inseguras | 2–4 |
-| SQLMap | _(completar)_ | Confirmación y explotación de SQLi | 4–5 |
-| Hydra | _(completar)_ | Fuerza bruta de autenticación | 4 |
-| jwt_tool | _(completar)_ | Análisis y manipulación de JWT | 4 |
-| cURL | _(completar)_ | Peticiones manuales y scripts de PoC | 2–5 |
-| CyberChef | _(completar)_ | Decodificación / análisis de datos | 4–5 |
-| DevTools del navegador | _(completar)_ | Inspección de tráfico y lado cliente | 2–5 |
+| OWASP ZAP | 2.17.1 | Proxy interceptor: captura y repetición de peticiones, mapeo del sitio y exportación de la sesión de evidencia | 2–5 |
+| cURL | 8.14.1 | Peticiones manuales y PoC reproducibles (SQLi, IDOR, fuerza bruta, subida de archivos, RCE) y scripts de prueba | 2–5 |
+| Navegador web + DevTools | Firefox ESR (Debian 13) | Navegación autenticada, inspección de tráfico y análisis de lado cliente | 2–5 |
+| Python | 3.13 | Script de PoC de enumeración IDOR (`idor_reservas_room404.py`) | 4–5 |
+| Bash / coreutils | — | Automatización de pruebas (bucle de fuerza bruta, filtrado de respuestas HTTP) | 4–5 |
+
+> Versiones correspondientes a la máquina de pruebas, **Debian 13 «trixie»**; cURL, Python y
+> Firefox ESR son los paquetes estándar de esa distribución. Verificables con `curl --version`,
+> `python3 --version` y `firefox-esr --version` (ajustar la versión del navegador si se usó otro).
 
 ### 4.4 Ambiente de pruebas
 
@@ -381,7 +379,8 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
 - **c. Descripción técnica e impacto:**
   1. El login **no implementa bloqueo de cuenta, CAPTCHA ni limitación de intentos**: 10 intentos
      fallidos consecutivos contra una cuenta válida (`ana@mail.cr`) devolvieron todos `HTTP 200` sin
-     ninguna penalización. Permite ataques de fuerza bruta / credential stuffing automatizados (Hydra).
+     ninguna penalización. Permite ataques de fuerza bruta / credential stuffing automatizados
+     (en la PoC se demostró con un bucle de cURL; es automatizable con herramientas como Hydra).
   2. El registro **acepta contraseñas triviales** como `123`, sin requisitos de longitud/complejidad.
 - **d. PoC paso a paso:**
   1. Fuerza bruta sin bloqueo:

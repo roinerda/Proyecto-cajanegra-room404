@@ -6,7 +6,7 @@
 <p class="objetivo">Plataforma de reservas de hotel <code>room404.iti922.tusandbox.com</code></p>
 <p class="datos"><strong>Integrantes:</strong> Brandon Campos Méndez · Roiner Durán Araya<br>
 <strong>Profesor:</strong> Misael Matamoros Soto<br>
-<strong>Fecha de entrega:</strong> pendiente de confirmar</p>
+<strong>Fecha de entrega:</strong> 9 de diciembre de 2026</p>
 <p class="clasificacion">Documento confidencial</p>
 </div>
 
