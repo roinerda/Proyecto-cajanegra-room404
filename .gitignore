@@ -17,3 +17,7 @@ credenciales*
 # Cache de Python
 __pycache__/
 *.pyc
+
+# Entorno virtual (generación de gráficos/PDF)
+.venv/
+venv/

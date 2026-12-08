@@ -122,16 +122,16 @@ z
    <g id="patch_4">
     <path d="M 84.409315 146.813094 
 L 114.845678 146.813094 
-L 114.845678 40.553094 
-L 84.409315 40.553094 
+L 114.845678 75.973094 
+L 84.409315 75.973094 
 z
 " clip-path="url(#p2067df6f67)" style="fill: #f18a59"/>
    </g>
    <g id="patch_5">
     <path d="M 135.136587 146.813094 
 L 165.572951 146.813094 
-L 165.572951 75.973094 
-L 135.136587 75.973094 
+L 165.572951 40.553094 
+L 135.136587 40.553094 
 z
 " clip-path="url(#p2067df6f67)" style="fill: #fbb315"/>
    </g>
@@ -152,10 +152,10 @@ L 225.431133 146.813094
     <text style="font-weight: 700; font-size: 10px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="48.900224" y="71.035002" transform="rotate(-0 48.900224 71.035002)">2</text>
    </g>
    <g id="text_11">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="99.627496" y="35.615002" transform="rotate(-0 99.627496 35.615002)">3</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="99.627496" y="71.035002" transform="rotate(-0 99.627496 71.035002)">2</text>
    </g>
    <g id="text_12">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="150.354769" y="71.035002" transform="rotate(-0 150.354769 71.035002)">2</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="150.354769" y="35.615002" transform="rotate(-0 150.354769 35.615002)">3</text>
    </g>
    <g id="text_13">
     <text style="font-weight: 700; font-size: 10px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1f2328" x="201.082042" y="141.875002" transform="rotate(-0 201.082042 141.875002)">0</text>

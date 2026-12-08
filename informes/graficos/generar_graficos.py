@@ -47,7 +47,7 @@ plt.rcParams.update({
 
 # --- Datos ------------------------------------------------------------------
 # Distribución reportada en el informe técnico (§2 y §9).
-SEVERIDAD = {"Crítico": 2, "Alto": 3, "Medio": 2, "Bajo": 0}
+SEVERIDAD = {"Crítico": 2, "Alto": 2, "Medio": 3, "Bajo": 0}
 
 # Riesgos de negocio: (id, probabilidad 1-5, impacto 1-5). Criterios en el informe.
 RIESGOS = [

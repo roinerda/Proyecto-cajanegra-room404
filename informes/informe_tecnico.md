@@ -1,12 +1,10 @@
 # Informe Técnico — Auditoría de Seguridad de Room 404
 
 **Curso:** ITI-922, Seguridad de TI II · Universidad Técnica Nacional
-**Pareja auditora:** Roiner · _(Compañero)_
+**Pareja auditora:** Roiner Durán · Brandon Campos Méndez
 **Aplicación objetivo:** Room 404 — `https://room404.iti922.tusandbox.com` (reservas de hotel)
 **Modalidad:** Caja negra · **Estándares:** PTES · OWASP WSTG v4.2 · OWASP Top 10:2025
-**Fecha:** _(pendiente)_
-
-> Extensión objetivo: **15–25 páginas sin anexos.** Responsables entre paréntesis en cada sección.
+**Fecha:** diciembre de 2026
 
 ---
 
@@ -24,7 +22,7 @@ Ingeniería del Software · ITI-922, Seguridad de TI II
 
 **Aplicación auditada:** `https://room404.iti922.tusandbox.com` (reservas de hotel)
 
-**Pareja auditora:** Roiner Durán · _(Compañero)_
+**Pareja auditora:** Roiner Durán · Brandon Campos Méndez
 **Profesor:** Misael Matamoros Soto
 **Fecha:** diciembre 2026
 
@@ -44,15 +42,15 @@ vulnerabilidades confirmadas** distribuidas en **6 categorías** del OWASP Top 1
 | Severidad | Cantidad | IDs |
 |---|---|---|
 | 🔴 Crítico | 2 | V-01, V-06 |
-| 🟠 Alto | 3 | V-02, V-04, V-07 |
-| 🟡 Medio | 2 | V-03, V-05 |
+| 🟠 Alto | 2 | V-04, V-07 |
+| 🟡 Medio | 3 | V-02, V-03, V-05 |
 | 🟢 Bajo | 0 | — |
 
 ### Hallazgos más críticos
 
 - **V-01 — Inyección SQL en el login (CVSS 9.8):** permite iniciar sesión como **Administrador**
   sin credenciales válidas, de forma remota y no autenticada.
-- **V-06 — Subida de archivos sin restricción → RCE (CVSS 9.8):** cualquier usuario registrado
+- **V-06 — Subida de archivos sin restricción → RCE (CVSS 9.9):** cualquier usuario registrado
   puede subir un webshell `.php` como "comprobante de pago" y ejecutar comandos en el servidor,
   obteniendo control del contenedor de la aplicación.
 
@@ -102,7 +100,7 @@ impacto con PoC reproducibles y entregar recomendaciones de remediación prioriz
 - **Suposiciones:** la aplicación es intencionalmente vulnerable con fines educativos; los datos de
   huéspedes son ficticios.
 
-## 4. Metodología _(2–3 pág. · Roiner)_
+## 4. Metodología
 
 La auditoría se condujo siguiendo el **Penetration Testing Execution Standard (PTES)** como
 marco del proceso y la **OWASP Web Security Testing Guide (WSTG) v4.2** como catálogo de
@@ -141,11 +139,9 @@ falsos positivos.
 
 ### 4.3 Tabla de herramientas
 
-> Completar la columna **Versión** con la que realmente usaron (ej. `nmap --version`).
-
 | Herramienta | Versión | Propósito | Fase PTES |
 |---|---|---|---|
-| Burp Suite Community / OWASP ZAP | _(completar)_ | Proxy interceptor, repetición de peticiones, mapeo | 2–5 |
+| OWASP ZAP | 2.17.1 | Proxy interceptor, repetición de peticiones, mapeo | 2–5 |
 | Nmap | _(completar)_ | Descubrimiento de servicios y fingerprinting | 2 |
 | WhatWeb | _(completar)_ | Identificación de tecnologías web | 2 |
 | ffuf / Gobuster | _(completar)_ | Fuzzing de directorios y archivos | 2 |
@@ -160,11 +156,11 @@ falsos positivos.
 ### 4.4 Ambiente de pruebas
 
 - **Objetivo:** `https://room404.iti922.tusandbox.com` (contenedor dentro de la caja negra, IP 192.168.56.80).
-- **Sistema atacante:** Kali Linux en la red host-only `192.168.56.0/24`.
-- **Intercepción:** Burp Suite / ZAP con su certificado CA instalado en el navegador de pruebas.
+- **Sistema atacante:** Debian 13 (trixie) en la red host-only `192.168.56.0/24`.
+- **Intercepción:** OWASP ZAP 2.17.1 con su certificado CA instalado en el navegador de pruebas.
 - **Restablecimiento de estado:** `vagrant destroy -f && vagrant up` cuando una prueba alteró los datos.
 
-## 5. Reconocimiento _(3–5 pág. · Roiner)_
+## 5. Reconocimiento
 
 ### 5.1 Mapa de la aplicación
 Mediante navegación con proxy y extracción de enlaces/formularios se identificó la estructura de la
@@ -187,12 +183,12 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
 
 | ID | Tipo | Ubicación (URL) | Método | Parámetros | Auth requerida |
 |---|---|---|---|---|---|
-| E01 | Home / buscador | `/index.php` | GET/POST | _(por confirmar)_ | No |
+| E01 | Home / buscador | `/index.php` | GET | `q` (búsqueda) | No |
 | E02 | Info estática | `/acerca.php` | GET | — | No |
 | E03 | Detalle de hotel | `/hotel.php?id=N` | GET | `id` (numérico) | No |
 | E04 | Autenticación | `/login.php` | POST | `email`, `password` | No |
-| E05 | Reservas del usuario | `/mis_reservas.php` | GET | _(id de reserva?)_ | Sí |
-| E06 | Panel de administración | `/admin/index.php` | GET | _(por confirmar)_ | Sí (admin) |
+| E05 | Reservas del usuario | `/mis_reservas.php` | GET | — | Sí |
+| E06 | Panel de administración | `/admin/index.php` | GET | — | Sí (admin) |
 
 > Tecnología: nginx + PHP 8.4.27, sesiones vía cookie `PHPSESSID`.
 
@@ -212,7 +208,7 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
   subidos → base de V-06).
 - Panel `admin/` protegido correctamente contra acceso no autenticado (prueba negativa documentada).
 
-## 6. Modelado de amenazas _(2–3 pág. · Compañero, con aporte técnico de Roiner)_
+## 6. Modelado de amenazas
 ### 6.1 Activos críticos
 
 | Activo | Descripción | Propiedad CIA prioritaria |
@@ -234,11 +230,11 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
 
 | Amenaza | Vector | Categoría | Prioridad |
 |---|---|---|---|
-| Toma de control del servidor | Upload → RCE | A04 | Crítica |
-| Acceso admin sin credenciales | SQLi en login | A03 | Crítica |
-| Robo masivo de datos de huéspedes | IDOR + volcado de BD | A01 / A02 | Alta |
-| Compromiso de cuentas | Fuerza bruta + MD5 | A07 / A02 | Alta |
-| Fraude en reservas | Lógica de negocio | A04 | Media |
+| Toma de control del servidor | Upload → RCE | A06 | Crítica |
+| Acceso admin sin credenciales | SQLi en login | A05 | Crítica |
+| Robo masivo de datos de huéspedes | IDOR + volcado de BD | A01 / A04 | Alta |
+| Compromiso de cuentas | Fuerza bruta + MD5 | A07 / A04 | Alta |
+| Fraude en reservas | Lógica de negocio | A06 | Media |
 
 ### 6.4 Diagrama de superficie de ataque
 
@@ -251,7 +247,7 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
         |                                          |
         |  PUBLICO (sin login)                     |
         |   - registro.php   <- pass debil (A07)   |
-        |   - login.php      <- SQLi bypass (A03)  |
+        |   - login.php      <- SQLi bypass (A05)  |
         |   - index.php?q=   (buscador, seguro)    |
         |   - hotel.php?id=  (resenas)             |
         |                                          |
@@ -263,19 +259,16 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
         |  ADMIN                                   |
         |   - admin/* (protegido)                  |
         |                                          |
-        |  DATOS: MariaDB (passwords MD5 - A02)    |
+        |  DATOS: MariaDB (passwords MD5 - A04)    |
         +------------------------------------------+
 ```
 
-## 7. Análisis detallado de vulnerabilidades _(8–12 pág.)_
+## 7. Análisis detallado de vulnerabilidades
 
-> Reparto: Roiner y Compañero redactan la **mitad de las fichas** cada uno.
-> Repetir esta plantilla por cada hallazgo (mínimo 5, de 5 categorías distintas).
-
-### Hallazgo V-01: Inyección SQL en el login con bypass de autenticación y toma de cuenta de administrador — _(Roiner)_
+### Hallazgo V-01: Inyección SQL en el login con bypass de autenticación y toma de cuenta de administrador
 
 - **a. Clasificación:**
-  - OWASP Top 10:2025: **A03 – Injection**
+  - OWASP Top 10:2025: **A05 – Injection**
   - WSTG: **WSTG-INPV-05 (SQL Injection)** y **WSTG-ATHN-04 (bypass de autenticación)**
   - CWE: **CWE-89 (SQL Injection)** / **CWE-287 (Improper Authentication)**
   - CVSS v3.1: **9.8 (Crítico)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`
@@ -309,14 +302,13 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
     entradas, almacenar contraseñas con `password_hash()` y verificarlas en el código (no en SQL),
     y aplicar el principio de mínimo privilegio a la cuenta de base de datos.
 
-### Hallazgo V-02: Referencia directa a objetos insegura (IDOR) en `ver_reserva.php` — exposición de reservas de otros huéspedes — _(Roiner)_
+### Hallazgo V-02: Referencia directa a objetos insegura (IDOR) en `ver_reserva.php` — exposición de reservas de otros huéspedes
 
 - **a. Clasificación:**
   - OWASP Top 10:2025: **A01 – Broken Access Control**
   - WSTG: **WSTG-ATHZ-04 (IDOR)**
   - CWE: **CWE-639 (Authorization Bypass Through User-Controlled Key)**
   - CVSS v3.1: **6.5 (Medio)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N`
-    _(subir a 7.5 si además se pueden modificar/cancelar reservas ajenas)_
 - **b. Ubicación:** Detalle de reserva · `GET /ver_reserva.php?id=N` · parámetro **`id`**.
 - **c. Descripción técnica e impacto:** El endpoint devuelve el detalle de una reserva según el
   `id` de la URL **sin verificar que la reserva pertenezca al usuario autenticado**. Un usuario de
@@ -344,13 +336,13 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
   - *Permanente:* aplicar control de acceso a nivel de objeto (ownership check) en todos los
     endpoints que reciben identificadores, usar identificadores no predecibles (UUID) y centralizar
     la verificación de autorización.
-### Hallazgo V-03: Configuración de seguridad deficiente — fuga de versión, cabeceras de seguridad ausentes y cookie de sesión sin `HttpOnly`/`Secure` — _(Roiner)_
+### Hallazgo V-03: Configuración de seguridad deficiente — fuga de versión, cabeceras de seguridad ausentes y cookie de sesión sin `HttpOnly`/`Secure`
 
 - **a. Clasificación:**
-  - OWASP Top 10:2025: **A05 – Security Misconfiguration**
+  - OWASP Top 10:2025: **A02 – Security Misconfiguration**
   - WSTG: **WSTG-INFO-02 / WSTG-CONF-07 / WSTG-SESS-02**
   - CWE: **CWE-16 (Configuration)** / **CWE-200 (Information Exposure)** / **CWE-1004 (Cookie sin HttpOnly)**
-  - CVSS v3.1: **5.3 (Medio)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N`
+  - CVSS v3.1: **5.3 (Medio)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N`
 - **b. Ubicación:** Respuestas HTTP de toda la aplicación · cabeceras de `/` y cookie `PHPSESSID`.
 - **c. Descripción técnica e impacto:**
   1. La cabecera `X-Powered-By: PHP/8.4.27` revela la versión exacta del intérprete, facilitando
@@ -378,10 +370,10 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
     `Secure` y reducir su vida útil (`session.cookie_httponly=1`, `session.cookie_secure=1`).
   - *Permanente:* añadir cabeceras de seguridad en el servidor web (HSTS, CSP, X-Frame-Options,
     X-Content-Type-Options) y revisar la configuración con una línea base (CIS/OWASP ASVS).
-### Hallazgo V-04: Fallos de autenticación — ausencia de protección contra fuerza bruta y política de contraseñas débil — _(Roiner)_
+### Hallazgo V-04: Fallos de autenticación — ausencia de protección contra fuerza bruta y política de contraseñas débil
 
 - **a. Clasificación:**
-  - OWASP Top 10:2025: **A07 – Identification and Authentication Failures**
+  - OWASP Top 10:2025: **A07 – Authentication Failures**
   - WSTG: **WSTG-ATHN-03 (lockout) / WSTG-ATHN-07 (política de contraseñas)**
   - CWE: **CWE-307 (Improper Restriction of Excessive Authentication Attempts)** / **CWE-521 (Weak Password Requirements)**
   - CVSS v3.1: **7.5 (Alto)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`
@@ -413,10 +405,10 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
     de al menos 8–12 caracteres con complejidad.
   - *Permanente:* implementar rate limiting, CAPTCHA tras N fallos, MFA, detección de credential
     stuffing y verificación contra listas de contraseñas comprometidas.
-### Hallazgo V-05: Fallo de lógica de negocio — reserva marcada como "pagada" sin pago verificado — _(Roiner)_
+### Hallazgo V-05: Fallo de lógica de negocio — reserva marcada como "pagada" sin pago verificado
 
 - **a. Clasificación:**
-  - OWASP Top 10:2025: **A04 – Insecure Design**
+  - OWASP Top 10:2025: **A06 – Insecure Design**
   - WSTG: **WSTG-BUSL-01 / WSTG-BUSL-02**
   - CWE: **CWE-840 (Business Logic Errors)** / **CWE-602 (Client-Side Enforcement of Server-Side Security)**
   - CVSS v3.1: **6.5 (Medio)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N`
@@ -426,19 +418,19 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
   resultante queda en estado **"pagada"** sin ninguna validación real del pago. Impacto: fraude —
   un cliente obtiene reservas confirmadas/pagadas sin desembolsar dinero; pérdida directa de ingresos.
 - **d. PoC paso a paso:** Enviar la reserva de la habitación 1 con fechas válidas y un archivo
-  cualquiera en `comprobante`; la reserva #3 creada aparece en *Mis reservas* con estado **"pagada"**.
+  cualquiera en `comprobante`; la reserva creada (#6) aparece en *Mis reservas* con estado **"pagada"**.
   Evidencia: `a04_reserva_pagada_01.png`.
 - **e. Datos/condiciones:** Explotable por cualquier usuario autenticado de bajo privilegio.
 - **f. Remediación:** validar el pago contra una pasarela real antes de marcar "pagada"; no confiar
   en la acción del cliente; registrar el estado de pago solo tras confirmación del proveedor de pagos.
 
-### Hallazgo V-06: Subida de archivos sin restricción → Ejecución Remota de Código (RCE) — _(Roiner)_
+### Hallazgo V-06: Subida de archivos sin restricción → Ejecución Remota de Código (RCE)
 
 - **a. Clasificación:**
-  - OWASP Top 10:2025: **A04 – Insecure Design** (también relacionado con A05)
+  - OWASP Top 10:2025: **A06 – Insecure Design** (también relacionado con A02 – Security Misconfiguration)
   - WSTG: **WSTG-BUSL-09 (Upload of Malicious Files)**
   - CWE: **CWE-434 (Unrestricted Upload of File with Dangerous Type)**
-  - CVSS v3.1: **9.8 (Crítico)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H`
+  - CVSS v3.1: **9.9 (Crítico)** — Vector: `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H`
 - **b. Ubicación:** `POST /reservar.php` · campo `comprobante` (file) → archivo servido en `/uploads/`.
 - **c. Descripción técnica e impacto:** El campo "comprobante de pago" acepta **cualquier tipo de
   archivo**, conserva el **nombre y la extensión originales** y lo almacena en `/uploads/`, un
@@ -459,10 +451,10 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
   - *Permanente:* almacenar los archivos fuera del *document root* o en un servicio de objetos,
     servirlos vía un manejador que nunca los interprete, y escanear el contenido subido.
 
-### Hallazgo V-07: Almacenamiento de contraseñas con hash débil (MD5 sin sal) — _(Roiner)_
+### Hallazgo V-07: Almacenamiento de contraseñas con hash débil (MD5 sin sal)
 
 - **a. Clasificación:**
-  - OWASP Top 10:2025: **A02 – Cryptographic Failures**
+  - OWASP Top 10:2025: **A04 – Cryptographic Failures**
   - WSTG: **WSTG-ATHN-07 / WSTG-CRYP-04**
   - CWE: **CWE-916 (Use of Password Hash With Insufficient Computational Effort)** / **CWE-759 (sin sal)**
   - CVSS v3.1: **7.5 (Alto)** — Vector: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`
@@ -488,7 +480,7 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
   - *Permanente:* usar `password_hash()`/`password_verify()` con bcrypt o Argon2id, aplicar política
     de contraseñas y rotar las credenciales comprometidas.
 
-## 8. Post-explotación _(3–5 pág. · lidera Compañero)_
+## 8. Post-explotación
 
 ### 8.1 Cadena de ataque principal: usuario anónimo → RCE → compromiso total
 
@@ -531,27 +523,30 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
 - **PII de huéspedes:** nombres, correos, hoteles, fechas y estado de pago de todas las reservas.
 - **Configuración:** credenciales de BD (`room404`/`room404`), web root `/var/www/html`, contenedor `d99f96a578f1`.
 
+Evidencia de post-explotación: `postexp_id_01.png` (salida de `id` → `uid=33(www-data)`) y
+`a02_md5_dump_01.png` (volcado de credenciales con hashes MD5).
+
 > **Alcance respetado:** toda la post-explotación se realizó **dentro del contenedor de Room 404**;
 > no se intentó salir al anfitrión ni tocar otras aplicaciones (conforme a las reglas de engagement).
 
-## 9. Matriz de vulnerabilidades _(1–2 pág. · Roiner)_
+## 9. Matriz de vulnerabilidades
 
 | ID | Nombre | Categoría OWASP | CWE | CVSS | Severidad | Estado |
 |---|---|---|---|---|---|---|
-| V-01 | SQLi en login → bypass de autenticación (admin) | A03 Injection | CWE-89 | 9.8 | Crítico | Confirmado |
-| V-06 | Subida de archivos sin restricción → RCE | A04 Insecure Design | CWE-434 | 9.8 | Crítico | Confirmado |
-| V-02 | IDOR en `ver_reserva.php` (PII de huéspedes) | A01 Broken Access Control | CWE-639 | 6.5 | Alto | Confirmado |
-| V-04 | Fuerza bruta sin bloqueo + contraseñas débiles | A07 Auth Failures | CWE-307/521 | 7.5 | Alto | Confirmado |
-| V-07 | Contraseñas en MD5 sin sal | A02 Cryptographic Failures | CWE-916 | 7.5 | Alto | Confirmado |
-| V-05 | Reserva "pagada" sin pago verificado | A04 Insecure Design | CWE-840 | 6.5 | Medio-Alto | Confirmado |
-| V-03 | Fuga de versión, cabeceras ausentes, cookie sin HttpOnly | A05 Security Misconfiguration | CWE-16/200/1004 | 5.3 | Medio | Confirmado |
+| V-06 | Subida de archivos sin restricción → RCE | A06 Insecure Design | CWE-434 | 9.9 | Crítico | Confirmado |
+| V-01 | SQLi en login → bypass de autenticación (admin) | A05 Injection | CWE-89 | 9.8 | Crítico | Confirmado |
+| V-04 | Fuerza bruta sin bloqueo + contraseñas débiles | A07 Authentication Failures | CWE-307/521 | 7.5 | Alto | Confirmado |
+| V-07 | Contraseñas en MD5 sin sal | A04 Cryptographic Failures | CWE-916 | 7.5 | Alto | Confirmado |
+| V-02 | IDOR en `ver_reserva.php` (PII de huéspedes) | A01 Broken Access Control | CWE-639 | 6.5 | Medio | Confirmado |
+| V-05 | Reserva "pagada" sin pago verificado | A06 Insecure Design | CWE-840 | 6.5 | Medio | Confirmado |
+| V-03 | Fuga de versión, cabeceras ausentes, cookie sin HttpOnly | A02 Security Misconfiguration | CWE-16/200/1004 | 5.3 | Medio | Confirmado |
 
-**Resumen:** 7 hallazgos confirmados en **6 categorías** del OWASP Top 10:2025 (A01, A02, A03, A04, A05, A07). 2 críticos, 3 altos, 2 medios.
+**Resumen:** 7 hallazgos confirmados en **6 categorías** del OWASP Top 10:2025 (A01, A02, A04, A05, A06, A07). 2 críticos, 2 altos, 3 medios.
 
-- Gráfico por severidad: Crítico 2 · Alto 3 · Medio 2.
-- Gráfico por categoría: A04 (2), A03 (1), A01 (1), A02 (1), A05 (1), A07 (1).
+- Gráfico por severidad: Crítico 2 · Alto 2 · Medio 3.
+- Gráfico por categoría: A06 (2), A01 (1), A02 (1), A04 (1), A05 (1), A07 (1).
 
-## 10. Conclusiones y recomendaciones _(3–4 pág. · Compañero)_
+## 10. Conclusiones y recomendaciones
 
 ### 10.1 Patrones observados
 - **Falta de validación de entradas:** la misma causa raíz (concatenación de entradas sin sanitizar)
@@ -602,12 +597,12 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
 
 ### 11.3 Cálculos CVSS (vectores)
 - V-01: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H` → 9.8
-- V-06: `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H` → 9.8
+- V-06: `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H` → 9.9
 - V-02: `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → 6.5
 - V-04: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` → 7.5
 - V-07: `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` → 7.5
 - V-05: `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N` → 6.5
-- V-03: `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N` → 5.3
+- V-03: `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N` → 5.3
 
 ### 11.4 Evidencias
 - **Capturas:** `evidencias/screenshots/` (nombradas por hallazgo).
@@ -617,6 +612,6 @@ A partir de las cabeceras HTTP (`recon_headers_01.png`):
 ### 11.5 Contribuciones de cada integrante
 - **Roiner Durán:** reconocimiento, análisis y explotación (fases 2, 4, 5); informe técnico
   (metodología, reconocimiento, fichas de vulnerabilidades, post-explotación, matriz).
-- **_(Compañero)_:** pre-engagement, modelado de amenazas, análisis de impacto y post-explotación
-  (narrativa), informe ejecutivo, conclusiones y anexos.
+- **Brandon Campos Méndez:** pre-engagement, modelado de amenazas, análisis de impacto y post-explotación
+  (narrativa), informe ejecutivo (gráficos, matriz de riesgo, semáforo, portada y PDF), conclusiones y anexos.
 - Ambos: pruebas conjuntas, bitácora y defensa.

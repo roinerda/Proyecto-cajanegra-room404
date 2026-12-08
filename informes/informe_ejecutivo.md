@@ -38,7 +38,7 @@ hallazgos críticos. El resto de las correcciones cabe en un plan de 30 a 60 dí
 
 <div class="fila-graficos">
 <img src="graficos/semaforo_postura.svg" alt="Semáforo de postura de seguridad en rojo">
-<img src="graficos/severidad.svg" alt="Hallazgos por severidad: 2 críticos, 3 altos, 2 medios, 0 bajos">
+<img src="graficos/severidad.svg" alt="Hallazgos por severidad: 2 críticos, 2 altos, 3 medios, 0 bajos">
 </div>
 
 **Calificación global: ROJO.** La damos por tres motivos que comprobamos durante las pruebas:
@@ -55,18 +55,18 @@ categorías distintas**, lo que apunta a fallas de diseño generales y no a un e
 | ID | Qué encontramos (en términos de negocio) | Categoría OWASP | Severidad técnica | Riesgo |
 |---|---|---|---|---|
 | V-01 | Entrar como administrador sin contraseña | Inyección | Crítica (9.8) | R2 |
-| V-06 | Subir un archivo que ejecuta instrucciones en el servidor | Diseño inseguro | Crítica (9.8) | R1 |
-| V-02 | Ver reservas y datos de otros huéspedes | Control de acceso roto | Alta (6.5) | R3 |
+| V-06 | Subir un archivo que ejecuta instrucciones en el servidor | Diseño inseguro | Crítica (9.9) | R1 |
+| V-02 | Ver reservas y datos de otros huéspedes | Control de acceso roto | Media (6.5) | R3 |
 | V-04 | Intentos ilimitados de adivinar contraseñas y claves débiles | Fallas de autenticación | Alta (7.5) | R4 |
 | V-07 | Contraseñas guardadas con un método obsoleto (MD5) | Fallas criptográficas | Alta (7.5) | R1, R4 |
 | V-05 | Reservas marcadas como "pagadas" sin pago | Diseño inseguro | Media (6.5) | R5 |
 | V-03 | Versiones expuestas, cabeceras de protección ausentes y cookie de sesión insegura | Configuración incorrecta | Media (5.3) | R4 |
 
-<p class="nota">Severidad técnica según el informe técnico (CVSS 3.1, escala 0–10). En la revisión
-cruzada propusimos al equipo ajustar algunas puntuaciones (V-02, V-03 y V-06); esos ajustes están
-pendientes de aprobación y no cambian la calificación global. La severidad técnica mide qué tan
-grave es una falla en sí misma; el riesgo de negocio (secciones 3 y 4) mide qué tan probable es que
-se aproveche y cuánto daño causaría a Room 404.</p>
+<p class="nota">Severidad técnica según el informe técnico (CVSS 3.1, escala 0–10). Tras la revisión
+cruzada, el equipo ajustó las puntuaciones de V-02, V-03 y V-06 y la categorización al OWASP Top
+10:2025; esos ajustes ya están aplicados y no cambian la calificación global. La severidad técnica
+mide qué tan grave es una falla en sí misma; el riesgo de negocio (secciones 3 y 4) mide qué tan
+probable es que se aproveche y cuánto daño causaría a Room 404.</p>
 
 ## 3. Principales riesgos para el negocio
 
