@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room 404 — Vulnerabilidades encontradas</title>
+<style>
+  :root{
+    --rojo:#8b1e1f; --tinta:#1f2328; --suave:#57606a; --linea:#e1e4e8;
+    --crit:#dc3c3d; --alto:#f18a59; --medio:#fbb315; --bajo:#0aac23;
+    --bg:#f4f5f7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--tinta);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.4; padding:32px 20px;
+  }
+  .wrap{max-width:1100px; margin:0 auto}
+  header.hero{
+    background:var(--rojo); color:#fff; border-radius:14px;
+    padding:26px 30px; box-shadow:0 6px 22px rgba(139,30,31,.25);
+  }
+  header.hero h1{margin:0 0 4px; font-size:28px; letter-spacing:.2px}
+  header.hero p{margin:0; opacity:.92; font-size:14px}
+  .resumen{
+    display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 26px;
+  }
+  .chip{
+    background:#fff; border:1px solid var(--linea); border-radius:11px;
+    padding:12px 16px; min-width:118px; flex:1; text-align:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  .chip .num{font-size:26px; font-weight:800; line-height:1}
+  .chip .lbl{font-size:12px; color:var(--suave); margin-top:4px; text-transform:uppercase; letter-spacing:.5px}
+  .chip.c-crit .num{color:var(--crit)} .chip.c-alto .num{color:var(--alto)}
+  .chip.c-medio .num{color:#c98a00} .chip.c-tot .num{color:var(--rojo)}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px}
+  .card{
+    background:#fff; border:1px solid var(--linea); border-radius:13px;
+    padding:0; overflow:hidden; display:flex; box-shadow:0 2px 6px rgba(0,0,0,.06);
+  }
+  .stripe{width:8px; flex:0 0 8px}
+  .s-crit{background:var(--crit)} .s-alto{background:var(--alto)} .s-medio{background:var(--medio)}
+  .card .body{padding:15px 17px; flex:1}
+  .top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .idbadge{
+    font-weight:800; font-size:13px; color:#fff; background:var(--tinta);
+    padding:3px 9px; border-radius:7px; letter-spacing:.3px;
+  }
+  .score{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:54px; height:54px; border-radius:50%; color:#fff; flex:0 0 54px;
+  }
+  .score b{font-size:17px; line-height:1}
+  .score small{font-size:9px; opacity:.9; text-transform:uppercase}
+  .sc-crit{background:var(--crit)} .sc-alto{background:var(--alto)} .sc-medio{background:var(--medio)}
+  .card h3{margin:10px 0 8px; font-size:15.5px}
+  .impacto{margin:0 0 11px; font-size:13.5px; color:#3a3a3a}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{font-size:11px; padding:3px 8px; border-radius:6px; background:#f0f1f3; color:var(--suave); font-weight:600}
+  .tag.owasp{background:#fbeceb; color:var(--rojo)}
+  .sev{font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; color:#fff}
+  .sev.crit{background:var(--crit)} .sev.alto{background:var(--alto)} .sev.medio{background:var(--medio); color:#5a4300}
+
+  footer{margin-top:26px; text-align:center; color:var(--suave); font-size:12px}
+  @media print{ body{background:#fff; padding:0} .card,.chip{box-shadow:none} header.hero{box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Room 404 — Vulnerabilidades encontradas</h1>
+    <p>Pentesting de caja negra · ITI-922 Seguridad de TI II · Roiner Durán &amp; Brandon Campos · OWASP Top 10:2025 · CVSS 3.1</p>
+  </header>
+
+  <section class="resumen">
+    <div class="chip c-tot"><div class="num">7</div><div class="lbl">Hallazgos</div></div>
+    <div class="chip c-crit"><div class="num">2</div><div class="lbl">Críticos</div></div>
+    <div class="chip c-alto"><div class="num">2</div><div class="lbl">Altos</div></div>
+    <div class="chip c-medio"><div class="num">3</div><div class="lbl">Medios</div></div>
+    <div class="chip"><div class="num">6</div><div class="lbl">Categorías OWASP</div></div>
+  </section>
+
+  <section class="grid">
+
+    <!-- V-06 -->
+    <article class="card">
+      <div class="stripe s-crit"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-06</span>
+          <div class="score sc-crit"><b>9.9</b><small>Crítico</small></div></div>
+        <h3>Subida de archivos sin restricción → RCE</h3>
+        <p class="impacto">Permite subir un webshell <code>.php</code> y <b>ejecutar comandos en el servidor</b> (control del contenedor).</p>
+        <div class="tags"><span class="tag owasp">A06 Insecure Design</span><span class="tag">CWE-434</span><span class="sev crit">Crítico</span></div>
+      </div>
+    </article>
+
+    <!-- V-01 -->
+    <article class="card">
+      <div class="stripe s-crit"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-01</span>
+          <div class="score sc-crit"><b>9.8</b><small>Crítico</small></div></div>
+        <h3>Inyección SQL en el login → Admin</h3>
+        <p class="impacto"><b>Entrar como administrador sin contraseña</b>, de forma remota y no autenticada.</p>
+        <div class="tags"><span class="tag owasp">A05 Injection</span><span class="tag">CWE-89</span><span class="sev crit">Crítico</span></div>
+      </div>
+    </article>
+
+    <!-- V-04 -->
+    <article class="card">
+      <div class="stripe s-alto"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-04</span>
+          <div class="score sc-alto"><b>7.5</b><small>Alto</small></div></div>
+        <h3>Fallos de autenticación</h3>
+        <p class="impacto">Fuerza bruta <b>sin bloqueo</b> y registro que acepta <b>contraseñas triviales</b> (ej. «123»).</p>
+        <div class="tags"><span class="tag owasp">A07 Authentication Failures</span><span class="tag">CWE-307 / 521</span><span class="sev alto">Alto</span></div>
+      </div>
+    </article>
+
+    <!-- V-07 -->
+    <article class="card">
+      <div class="stripe s-alto"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-07</span>
+          <div class="score sc-alto"><b>7.5</b><small>Alto</small></div></div>
+        <h3>Contraseñas en MD5 sin sal</h3>
+        <p class="impacto">Hashes <b>rotos y sin sal</b>: las credenciales se recuperan en segundos con diccionarios.</p>
+        <div class="tags"><span class="tag owasp">A04 Cryptographic Failures</span><span class="tag">CWE-916</span><span class="sev alto">Alto</span></div>
+      </div>
+    </article>
+
+    <!-- V-02 -->
+    <article class="card">
+      <div class="stripe s-medio"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-02</span>
+          <div class="score sc-medio"><b>6.5</b><small>Medio</small></div></div>
+        <h3>IDOR en <code>ver_reserva.php</code></h3>
+        <p class="impacto">Cambiando un número en la URL se leen <b>datos personales de otros huéspedes</b> (PII).</p>
+        <div class="tags"><span class="tag owasp">A01 Broken Access Control</span><span class="tag">CWE-639</span><span class="sev medio">Medio</span></div>
+      </div>
+    </article>
+
+    <!-- V-05 -->
+    <article class="card">
+      <div class="stripe s-medio"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-05</span>
+          <div class="score sc-medio"><b>6.5</b><small>Medio</small></div></div>
+        <h3>Reserva «pagada» sin pago</h3>
+        <p class="impacto">Confirmar una reserva <b>sin pagar</b> y que quede en estado «pagada» → fraude.</p>
+        <div class="tags"><span class="tag owasp">A06 Insecure Design</span><span class="tag">CWE-840</span><span class="sev medio">Medio</span></div>
+      </div>
+    </article>
+
+    <!-- V-03 -->
+    <article class="card">
+      <div class="stripe s-medio"></div>
+      <div class="body">
+        <div class="top"><span class="idbadge">V-03</span>
+          <div class="score sc-medio"><b>5.3</b><small>Medio</small></div></div>
+        <h3>Configuración de seguridad deficiente</h3>
+        <p class="impacto">Versión de PHP expuesta, <b>cabeceras de seguridad ausentes</b> y cookie de sesión sin <code>HttpOnly</code>/<code>Secure</code>.</p>
+        <div class="tags"><span class="tag owasp">A02 Security Misconfiguration</span><span class="tag">CWE-16 / 200 / 1004</span><span class="sev medio">Medio</span></div>
+      </div>
+    </article>
+
+  </section>
+
+  <footer>
+    Room 404 · Informe de auditoría de seguridad · CONFIDENCIAL · 9 de diciembre de 2026
+  </footer>
+
+</div>
+</body>
+</html>

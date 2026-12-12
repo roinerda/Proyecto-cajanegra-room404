@@ -23,22 +23,22 @@ ORIGEN = INFORMES / "informe_tecnico.md"
 DESTINO = INFORMES / "informe_tecnico.pdf"
 
 CSS = """
-@page { size: A4; margin: 1.8cm 1.9cm 1.8cm 1.9cm;
+@page { size: A4; margin: 2.3cm 2.3cm 2.2cm 2.3cm;
   @bottom-right { content: "Página " counter(page); font: 8.5pt 'Liberation Sans'; color: #57606a; }
   @bottom-left { content: "Room 404 · Informe Técnico · CONFIDENCIAL"; font: 8.5pt 'Liberation Sans'; color: #57606a; }
 }
 @page portada { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
 @page :first { counter-reset: page 0; }
-html { font: 10.3pt/1.4 'Liberation Serif', serif; color: #1f2328; }
+html { font: 11.3pt/1.55 'Liberation Serif', serif; color: #1f2328; }
 body { margin: 0; }
 h1, h2, h3, h4, th, .portada { font-family: 'Liberation Sans', sans-serif; }
-h2 { font-size: 14pt; color: #8b1e1f; border-bottom: 1.5px solid #8b1e1f;
-     padding-bottom: 2px; margin: 16px 0 8px; break-after: avoid; break-before: auto; }
-h3 { font-size: 11.3pt; color: #2b2f33; margin: 13px 0 4px; break-after: avoid; }
-h4 { font-size: 10.3pt; margin: 10px 0 3px; break-after: avoid; }
-p { margin: 0 0 7px; text-align: justify; }
-ul, ol { margin: 0 0 7px; padding-left: 20px; }
-li { margin-bottom: 2px; text-align: justify; }
+h2 { font-size: 15pt; color: #8b1e1f; border-bottom: 1.5px solid #8b1e1f;
+     padding-bottom: 3px; margin: 22px 0 11px; break-after: avoid; break-before: page; }
+h3 { font-size: 12pt; color: #2b2f33; margin: 17px 0 6px; break-after: avoid; }
+h4 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 9px; text-align: justify; }
+ul, ol { margin: 0 0 10px; padding-left: 22px; }
+li { margin-bottom: 4px; text-align: justify; }
 strong { color: #1f2328; }
 hr { border: none; border-top: 1px solid #d0d7de; margin: 10px 0; }
 
@@ -47,10 +47,10 @@ code { font-family: 'Liberation Mono', monospace; font-size: 8.7pt;
 pre { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 5px;
       padding: 7px 9px; margin: 6px 0 9px; break-inside: avoid;
       white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
-pre code { background: none; padding: 0; font-size: 8.3pt; line-height: 1.32; color: #24292e; }
+pre code { background: none; padding: 0; font-size: 9pt; line-height: 1.4; color: #24292e; }
 
-table { width: 100%; border-collapse: collapse; margin: 6px 0 11px;
-        font: 8.7pt/1.3 'Liberation Sans', sans-serif; break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 13px;
+        font: 9.4pt/1.35 'Liberation Sans', sans-serif; break-inside: avoid; }
 th { background: #2b2f33; color: #fff; text-align: left; padding: 4px 6px; }
 td { padding: 3.5px 6px; border-bottom: 1px solid #d0d7de; vertical-align: top; }
 tr:nth-child(even) td { background: #f6f8fa; }
@@ -66,9 +66,9 @@ blockquote p { margin: 0; text-align: left; }
 .portada p { text-align: center; margin: 2mm 0; }
 .portada hr { width: 55%; margin: 5mm auto; border-top: 1px solid #c2c2c2; }
 .portada h1 { font-size: 25pt; line-height: 1.18; color: #8b1e1f;
-              border: none; margin: 10mm 0 3mm; }
+              border: none; margin: 10mm 0 3mm; break-before: avoid; break-after: avoid; }
 .portada h2 { font-size: 15pt; color: #2b2f33; border: none; padding: 0;
-              margin: 0 0 4mm; }
+              margin: 0 0 4mm; break-before: avoid; break-after: avoid; }
 .portada strong { color: #1f2328; }
 """
 

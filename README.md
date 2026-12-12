@@ -9,9 +9,28 @@
 
 ---
 
+## Enlaces de la entrega
+
+- **Repositorio Git:** https://github.com/roinerda/Proyecto-cajanegra-room404
+- **Video de la defensa:** _(pendiente — pegar aquí el enlace de Google Drive, con permiso «cualquiera con el enlace puede ver»)_
+- **Integrantes:** Roiner Durán · Brandon Campos Méndez
+- **Aplicación evaluada:** Room 404 — `https://room404.iti922.tusandbox.com` (reservas de hotel)
+
+### Entregables
+
+| Documento | Archivo |
+|---|---|
+| Informe técnico (PDF) | [`informes/informe_tecnico.pdf`](informes/informe_tecnico.pdf) |
+| Informe técnico (Markdown) | [`informes/informe_tecnico.md`](informes/informe_tecnico.md) |
+| Informe ejecutivo (PDF) | [`informes/informe_ejecutivo.pdf`](informes/informe_ejecutivo.pdf) |
+| Bitácora | [`bitacora/lab_notebook.md`](bitacora/lab_notebook.md) |
+| Evidencias (capturas, ZAP, PoC) | [`evidencias/`](evidencias/) |
+
+---
+
 ## Integrantes y reparto de roles (50/50)
 
-| | **Roiner** — Líder Técnico | **Compañero** — Líder de Negocio |
+| | **Roiner Durán** — Líder Técnico | **Brandon Campos Méndez** — Líder de Negocio |
 |---|---|---|
 | Lidera fases PTES | 2 Recon · 4 Vuln Analysis · 5 Exploitation | 1 Pre-engagement · 3 Threat Modeling · 6 Post-explotación |
 | Entregable principal | Informe técnico, secciones 4–9 (50 %) | Informe ejecutivo completo (30 %) + secciones 10–11 técnico |
