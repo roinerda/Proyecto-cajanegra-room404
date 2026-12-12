@@ -12,7 +12,7 @@
 ## Enlaces de la entrega
 
 - **Repositorio Git:** https://github.com/roinerda/Proyecto-cajanegra-room404
-- **Video de la defensa:** https://drive.google.com/drive/folders/1WN01LdcA6_dqfWpQavRN3L0JHqLlyWgU?usp=drive_link
+- **Video de la defensa:** https://drive.google.com/file/d/1PO3gCLPfxRfo5HUZrlwMkiGtzTsbcbYw/view?usp=sharing
 - **Integrantes:** Roiner Durán · Brandon Campos Méndez
 - **Aplicación evaluada:** Room 404 — `https://room404.iti922.tusandbox.com` (reservas de hotel)
 
